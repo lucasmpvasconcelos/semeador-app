@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Semeador | Leitura &amp; Estudos Bíblicos</title>
+  <meta name="description" content="Sua leitura bíblica ilustrada com a ajuda de um professor de teologia por IA. Comente, reflita e cresça espiritualmente com a clareza que você sempre buscou.">
+
+  <!-- ============================================================
+       CONTENT SECURITY POLICY
+       Permite apenas origens explicitamente autorizadas.
+       Bloqueia: scripts inline externos, eval(), data: URIs em scripts,
+       iframes não autorizados e mixed-content.
+  ============================================================ -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: https://images.unsplash.com https://upload.wikimedia.org;
+    connect-src 'self' https://bible-api.com https://generativelanguage.googleapis.com;
+    frame-ancestors 'none';
+    base-uri 'self';
+    form-action 'self';
+    upgrade-insecure-requests;
+  ">
+
+  <!-- Bloqueia carregamento dentro de iframes (Clickjacking) -->
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <!-- Impede sniffing de MIME type -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <!-- Não armazena página em cache de proxies externos -->
+  <meta http-equiv="Cache-Control" content="no-store">
+  <!-- Desativa Referrer em navegação externa -->
+  <meta name="referrer" content="no-referrer">
+
+  <!-- PWA & App Meta -->
+  <meta name="theme-color" content="#070c19">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Semeador">
+  <meta name="application-name" content="Semeador">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Semeador | Estudos Bíblicos">
+  <meta property="og:description" content="Leitura bíblica ilustrada com professor de teologia por IA.">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="icons/icon-512.png">
+
+  <!-- ============================================================
+       PWA MANIFEST
+  ============================================================ -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png">
+  <link rel="shortcut icon" href="icons/icon-192.png">
+
+  <!-- Apple Touch Icons (iOS / Safari) -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png">
+
+  <!-- Apple Splash Screens (iOS launch image) -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="icons/icon-512.png">
+
+  <!-- Microsoft Tiles (Windows / Edge) -->
+  <meta name="msapplication-TileColor" content="#070c19">
+  <meta name="msapplication-TileImage" content="icons/icon-192.png">
+  <meta name="msapplication-config" content="none">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Semeador | Estudos Bíblicos">
+  <meta name="twitter:description" content="Leitura bíblica ilustrada com professor de teologia por IA.">
+  <meta name="twitter:image" content="icons/icon-512.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" crossorigin>
+
+  <style>
+    /* ==========================================================
+       DESIGN SYSTEM — TOKENS
+    ========================================================== */
+    :root {
+      --bg-dark:       #070c19;
+      --bg-card:       #0f172a;
+      --bg-card-2:     #162032;
+      --bg-card-hover: #1e293b;
+      --primary:       #d4af37;
+      --primary-dim:   #b8962e;
+      --primary-glow:  rgba(212,175,55,.28);
+      --primary-bg:    rgba(212,175,55,.08);
+      --secondary:     #1d4ed8;
+      --secondary-light:#3b82f6;
+      --accent:        #f59e0b;
+      --success:       #10b981;
+      --danger:        #ef4444;
+      --warning:       #f59e0b;
+      --text-main:     #f1f5f9;
+      --text-muted:    #94a3b8;
+      --text-subtle:   #64748b;
+      --border:        #1e293b;
+      --border-light:  #253347;
+      --font-ui:       'Plus Jakarta Sans', sans-serif;
+      --font-title:    'Cinzel', serif;
+      --font-reader:   'Lora', serif;
+      --ease-out:      cubic-bezier(.4,0,.2,1);
+      --t-fast:        all .18s var(--ease-out);
+      --t-normal:      all .3s var(--ease-out);
+      --radius-sm:     8px;
+      --radius-md:     12px;
+      --radius-lg:     16px;
+      --radius-xl:     20px;
+      --radius-full:   9999px;
+      --nav-h:         68px;
+    }
+
+    /* ==========================================================
+       BASE RESET
+    ========================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html { height: 100%; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary-dim); }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    input, textarea, select { font-family: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ==========================================================
+       APP LAYOUT
+    ========================================================== */
+    #app-root {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--bg-dark);
+      box-shadow: 0 0 60px rgba(0,0,0,.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* --- App Header --- */
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      background: rgba(7,12,25,.92);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+      gap: 10px;
+    }
+    .app-header .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-title);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: .8px;
+      flex-shrink: 0;
+    }
+    .app-header .brand svg { flex-shrink: 0; }
+    .page-title {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: var(--t-normal);
+    }
+    .page-title.visible { opacity: 1; transform: translateY(0); }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      transition: var(--t-fast);
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
+    .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* --- Scrollable Content --- */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-h) + 8px);
+      scroll-behavior: smooth;
+    }
+
+    /* --- Bottom Nav --- */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(10,16,32,.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-subtle);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: .3px;
+      border: none;
+      background: none;
+      gap: 4px;
+      transition: var(--t-fast);
+      position: relative;
+    }
+    .nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: var(--t-fast); }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active svg { filter: drop-shadow(0 0 4px var(--primary-glow)); }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* ==========================================================
+       VIEW SECTIONS
+    ========================================================== */
+    .view-section {
+      display: none;
+      animation: fadeSlideIn .25s var(--ease-out);
+    }
+    .view-section.active { display: block; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================
+       ONBOARDING OVERLAY
+    ========================================================== */
+    #onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 40% 20%, #0f1e3d 0%, #070c19 70%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity .4s var(--ease-out);
+    }
+    #onboarding-overlay.hidden { opacity: 0; pointer-events: none; }
+
+    .logo-pulse {
+      animation: logoPulse 3s ease-in-out infinite alternate;
+      margin-bottom: 36px;
+      filter: drop-shadow(0 0 20px var(--primary-glow));
+    }
+    @keyframes logoPulse {
+      from { transform: scale(1);   filter: drop-shadow(0 0 12px var(--primary-glow)); }
+      to   { transform: scale(1.04); filter: drop-shadow(0 0 28px rgba(212,175,55,.5)); }
+    }
+
+    .onboarding-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    }
+    .ob-title {
+      font-family: var(--font-title);
+      font-size: 26px;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .ob-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    /* ==========================================================
+       FORM ELEMENTS
+    ========================================================== */
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 7px;
+    }
+    .form-input {
+      width: 100%;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      transition: var(--t-fast);
+    }
+    .form-input:focus { outline: none; border-color: var(--primary); background: rgba(212,175,55,.05); box-shadow: 0 0 0 3px var(--primary-glow); }
+    .form-input::placeholder { color: var(--text-subtle); }
+    select.form-input { cursor: pointer; }
+    select.form-input option { background: var(--bg-card); color: var(--text-main); }
+
+    /* ==========================================================
+       BUTTONS
+    ========================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      transition: var(--t-fast);
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; flex-shrink: 0; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dim) 100%);
+      color: #07080f;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,175,55,.35); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,.05); border-color: var(--primary); color: var(--primary); }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(239,68,68,.4);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: rgba(239,68,68,.08); }
+    .btn-sm { padding: 7px 14px; font-size: 11px; width: auto; }
+
+    /* ==========================================================
+       CARDS
+    ========================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--t-fast);
+    }
+    .card + .card { margin-top: 14px; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-family: var(--font-title);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: .4px;
+    }
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Gold accent stripe */
+    .card-gold::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--primary), var(--accent));
+      border-radius: 3px 0 0 3px;
+    }
+
+    /* ==========================================================
+       SECTION PADDING
+    ========================================================== */
+    .section-pad { padding: 18px 18px 0; }
+    .section-gap { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+
+    /* ==========================================================
+       DASHBOARD
+    ========================================================== */
+    .greeting-block { padding: 20px 18px 8px; }
+    .greeting-label { font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
+    .greeting-name { font-size: 22px; font-weight: 700; }
+    .greeting-name span { color: var(--primary); }
+    .greeting-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-style: italic; }
+
+    /* Verse of the day */
+    .verse-card {
+      background: linear-gradient(135deg, #0c1a38 0%, #1e1b4b 100%);
+      border-color: rgba(212,175,55,.3);
+    }
+    .verse-text-display {
+      font-family: var(--font-reader);
+      font-size: 15px;
+      line-height: 1.7;
+      font-style: italic;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .verse-ref-display {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Progress week */
+    .progress-week {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+    .day-col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .day-dot {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+      color: var(--text-subtle);
+      transition: var(--t-normal);
+    }
+    .day-dot.done {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #07080f;
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+    .day-dot.today { border-color: var(--primary); color: var(--primary); }
+    .day-label { font-size: 9px; color: var(--text-subtle); letter-spacing: .3px; }
+
+    /* Quick access grid */
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .quick-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; cursor: pointer; transition: var(--t-fast);
+      text-align: center; font-size: 13px; font-weight: 600; color: var(--text-main);
+    }
+    .quick-card:hover { border-color: var(--primary); background: var(--primary-bg); transform: translateY(-2px); }
+    .quick-card svg { width: 26px; height: 26px; stroke: var(--primary); fill: none; stroke-width: 1.8; }
+    .quick-card.highlighted { background: linear-gradient(135deg, var(--primary-bg), rgba(212,175,55,.04)); border-color: rgba(212,175,55,.4); }
+
+    /* Progress bar */
+    .progress-bar-wrap { background: var(--border); border-radius: 99px; height: 5px; overflow: hidden; margin-top: 8px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(to right, var(--primary-dim), var(--primary)); border-radius: 99px; transition: width .6s var(--ease-out); }
+
+    /* ==========================================================
+       BIBLE READER
+    ========================================================== */
+    .bible-controls {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px 0;
+    }
+    .selector-wrap { flex: 1; position: relative; }
+    .selector-wrap select {
+      width: 100%;
+      appearance: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 32px 10px 12px;
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--t-fast);
+    }
+    .selector-wrap select:focus { outline: none; border-color: var(--primary); }
+    .selector-wrap::after {
+      content: '';
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Illustration */
+    .illustration-wrap {
+      margin: 14px 18px 0;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      height: 170px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      transition: var(--t-normal);
+    }
+    .illustration-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .6s var(--ease-out);
+    }
+    .illustration-wrap:hover img { transform: scale(1.04); }
+    .illustration-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(7,12,25,.95) 0%, rgba(7,12,25,.1) 60%);
+      display: flex; align-items: flex-end;
+      padding: 12px 14px;
+    }
+    .illustration-caption { font-size: 10px; color: var(--primary); font-weight: 600; letter-spacing: .4px; }
+
+    /* Reader toolbar */
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .toolbar-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: var(--t-fast);
+      white-space: nowrap;
+    }
+    .toolbar-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .toolbar-sep { flex: 1; }
+
+    /* Bible text */
+    .reader-area {
+      padding: 18px;
+      min-height: 200px;
+    }
+    .chapter-heading {
+      font-family: var(--font-title);
+      font-size: 15px;
+      color: var(--primary);
+      margin-bottom: 16px;
+      letter-spacing: .5px;
+    }
+    .bible-text {
+      font-family: var(--font-reader);
+      line-height: 1.85;
+      text-align: justify;
+      color: #dde5f0;
+    }
+    .v-num {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--primary);
+      vertical-align: super;
+      margin-right: 3px;
+      user-select: none;
+    }
+    .v-span {
+      border-radius: 3px;
+      padding: 1px 0;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .v-span:hover { background: rgba(255,255,255,.06); }
+    .v-span.highlighted {
+      background: rgba(212,175,55,.2);
+      border-bottom: 1.5px dashed var(--primary);
+    }
+    .v-span.bookmarked { color: var(--accent); }
+
+    /* Skeleton */
+    .skeleton-wrap { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+    .skeleton {
+      background: linear-gradient(90deg, var(--border) 25%, var(--border-light) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite;
+      border-radius: var(--radius-sm);
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Advance chapter btn */
+    .advance-btn-wrap { padding: 12px 18px 20px; }
+
+    /* ==========================================================
+       VERSE ACTION BOTTOM SHEET
+    ========================================================== */
+    .verse-sheet-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.6);
+      z-index: 400;
+      display: none;
+      animation: bdFadeIn .2s var(--ease-out);
+    }
+    @keyframes bdFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .verse-sheet-backdrop.open { display: block; }
+
+    .verse-sheet {
+      position: fixed;
+      bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%);
+      width: 100%; max-width: 480px;
+      background: var(--bg-card-2);
+      border-top: 1px solid var(--border-light);
+      border-radius: 20px 20px 0 0;
+      z-index: 401;
+      padding: 16px 20px 32px;
+      transition: transform .28s var(--ease-out);
+    }
+    .verse-sheet.open { transform: translateX(-50%) translateY(0); }
+    .sheet-handle {
+      width: 40px; height: 4px;
+      background: var(--border-light);
+      border-radius: 99px;
+      margin: 0 auto 16px;
+    }
+    .sheet-title {
+      font-family: var(--font-title);
+      font-size: 13px;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .sheet-action-btn {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 7px; background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      color: var(--text-muted);
+      font-size: 10px; font-weight: 600; transition: var(--t-fast);
+    }
+    .sheet-action-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+    .sheet-action-btn.active-action { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+    .sheet-action-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* ==========================================================
+       READING (REFLEXÃO)
+    ========================================================== */
+    .tabs-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+    }
+    .tab-btn {
+      flex: 1; background: none; border: none;
+      color: var(--text-muted);
+      font-size: 13px; font-weight: 600;
+      padding: 13px 6px;
+      position: relative;
+      transition: var(--t-fast);
+    }
+    .tab-btn.active { color: var(--primary); }
+    .tab-btn.active::after {
+      content: ''; position: absolute;
+      bottom: -1px; left: 0; right: 0; height: 2px;
+      background: var(--primary);
+      border-radius: 2px 2px 0 0;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeSlideIn .2s var(--ease-out); }
+
+    .reflection-section-title {
+      font-size: 12px; font-weight: 700;
+      color: var(--primary); text-transform: uppercase;
+      letter-spacing: .8px; margin-bottom: 8px;
+    }
+    .reflection-body {
+      font-size: 14px; line-height: 1.7; color: var(--text-main);
+    }
+    hr.section-divider { border: 0; border-top: 1px solid rgba(255,255,255,.06); margin: 16px 0; }
+
+    /* Note editor */
+    .note-textarea {
+      width: 100%; min-height: 160px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: var(--text-main);
+      font-size: 14px; line-height: 1.6;
+      resize: vertical;
+    }
+    .note-textarea:focus { outline: none; border-color: var(--primary); background: rgba(212,175,55,.03); }
+    .autosave-row { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text-subtle); margin-top: 8px; }
+    .autosave-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+
+    /* ==========================================================
+       AI TEACHER CHAT
+    ========================================================== */
+    .chat-wrap {
+      display: flex; flex-direction: column;
+      height: calc(100vh - var(--nav-h) - 130px);
+      min-height: 300px;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto;
+      padding: 14px 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .msg {
+      max-width: 86%; padding: 11px 15px;
+      border-radius: 16px; font-size: 13.5px; line-height: 1.6;
+      word-wrap: break-word; position: relative;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--secondary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.ai.typing { opacity: .7; }
+    .msg code { background: rgba(255,255,255,.1); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    .msg strong { font-weight: 700; }
+    .msg em { font-style: italic; color: var(--accent); }
+
+    .typing-dots span {
+      display: inline-block; width: 6px; height: 6px;
+      background: var(--text-muted); border-radius: 50%;
+      margin: 0 2px;
+      animation: bounce .9s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: .15s; }
+    .typing-dots span:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+    }
+
+    .chat-input-row {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: flex-end;
+      background: var(--bg-card);
+    }
+    .chat-textarea {
+      flex: 1;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      resize: none; max-height: 100px; min-height: 42px;
+      line-height: 1.4;
+    }
+    .chat-textarea:focus { outline: none; border-color: var(--primary); }
+    .chat-send-btn {
+      width: 40px; height: 40px; flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #07080f;
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--t-fast);
+    }
+    .chat-send-btn:hover { background: var(--primary-dim); transform: scale(1.06); }
+    .chat-send-btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+    .suggestions-row {
+      display: flex; gap: 7px; overflow-x: auto;
+      padding: 10px 18px 0; scrollbar-width: none;
+    }
+    .suggestions-row::-webkit-scrollbar { display: none; }
+    .suggestion-chip {
+      flex-shrink: 0;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 7px 13px;
+      font-size: 11px; color: var(--text-muted);
+      white-space: nowrap;
+      transition: var(--t-fast);
+    }
+    .suggestion-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ==========================================================
+       TORAH SECTION
+    ========================================================== */
+    .torah-intro {
+      background: linear-gradient(135deg, #1a0f00 0%, #0f1a00 100%);
+      border-color: rgba(212,175,55,.3);
+      margin: 18px 18px 0;
+    }
+    .torah-intro-text { font-size: 13px; line-height: 1.7; color: #c8d8b0; }
+    .torah-books-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .torah-book-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      cursor: pointer; transition: var(--t-fast);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .torah-book-card:hover { border-color: var(--primary); background: var(--primary-bg); transform: translateY(-2px); }
+    .torah-emoji { font-size: 22px; }
+    .torah-book-name { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .torah-book-chapters { font-size: 11px; color: var(--text-muted); }
+
+    /* ==========================================================
+       THEOLOGY GLOSSARY
+    ========================================================== */
+    .theology-search-wrap { padding: 14px 18px 0; position: relative; }
+    .theology-search-wrap svg {
+      position: absolute; left: 30px; top: 50%; transform: translateY(-20%);
+      width: 15px; height: 15px; stroke: var(--text-muted); fill: none; stroke-width: 2;
+    }
+    .theology-search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-full);
+      padding: 10px 16px 10px 36px;
+      color: var(--text-main);
+      font-size: 13px;
+    }
+    .theology-search-input:focus { outline: none; border-color: var(--primary); }
+
+    .glossary-term {
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      padding: 14px 0;
+    }
+    .glossary-term:last-child { border-bottom: none; }
+    .glossary-term-header {
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; gap: 10px;
+    }
+    .term-name { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .term-lang { font-size: 10px; color: var(--primary); background: var(--primary-bg); padding: 2px 7px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+    .term-def { font-size: 13px; line-height: 1.7; color: var(--text-muted); margin-top: 10px; display: none; }
+    .term-def.open { display: block; animation: fadeSlideIn .2s var(--ease-out); }
+    .term-refs { font-size: 11px; color: var(--primary); margin-top: 8px; font-weight: 600; }
+    .term-chevron { width: 16px; height: 16px; stroke: var(--text-subtle); fill: none; stroke-width: 2; transition: transform .2s; flex-shrink: 0; }
+    .term-chevron.open { transform: rotate(180deg); }
+
+    /* ==========================================================
+       OFFLINE MANAGER
+    ========================================================== */
+    .offline-status-banner {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .offline-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .offline-dot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .offline-status-text { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .offline-status-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .cached-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .cached-item:last-child { border-bottom: none; }
+    .cached-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--primary-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .cached-icon svg { width: 16px; height: 16px; stroke: var(--primary); fill: none; stroke-width: 2; }
+    .cached-label { flex: 1; font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .cached-badge { font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
+    .cached-badge.available { background: rgba(16,185,129,.15); color: var(--success); }
+    .cached-badge.pending { background: rgba(245,158,11,.15); color: var(--warning); }
+
+    /* ==========================================================
+       PROFILE
+    ========================================================== */
+    .profile-hero {
+      background: linear-gradient(135deg, #0c1a38 0%, #1e1b4b 100%);
+      padding: 28px 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .avatar-large {
+      width: 64px; height: 64px; flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-title); font-size: 26px; font-weight: 700;
+      color: #07080f;
+      border: 2px solid rgba(212,175,55,.5);
+    }
+    .profile-name { font-size: 20px; font-weight: 700; }
+    .profile-goal { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px; text-align: center;
+    }
+    .stat-num { font-size: 22px; font-weight: 700; color: var(--primary); }
+    .stat-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-top: 4px; }
+
+    .badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .badge-item { display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: .3; transition: var(--t-normal); }
+    .badge-item.unlocked { opacity: 1; }
+    .badge-icon-wrap {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--bg-card-2); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .badge-item.unlocked .badge-icon-wrap { background: var(--primary-bg); border-color: var(--primary); box-shadow: 0 0 12px var(--primary-glow); }
+    .badge-lbl { font-size: 9px; font-weight: 600; color: var(--text-muted); text-align: center; }
+    .badge-item.unlocked .badge-lbl { color: var(--text-main); }
+
+    .journal-item {
+      background: rgba(255,255,255,.02);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+    .journal-item + .journal-item { margin-top: 10px; }
+    .journal-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .journal-item-ref { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: .5px; }
+    .journal-view-btn { font-size: 10px; color: var(--text-muted); background: none; border: none; text-decoration: underline; cursor: pointer; }
+    .journal-view-btn:hover { color: var(--primary); }
+    .journal-item-text { font-size: 12px; line-height: 1.6; color: #b0c0d4; white-space: pre-wrap; }
+
+    /* ==========================================================
+       PRIVACY PAGE
+    ========================================================== */
+    .privacy-content { padding: 18px; }
+    .privacy-content h2 { font-family: var(--font-title); font-size: 18px; color: var(--primary); margin-bottom: 12px; }
+    .privacy-content h3 { font-size: 14px; font-weight: 700; color: var(--text-main); margin: 16px 0 8px; }
+    .privacy-content p { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+    .privacy-content ul { margin: 8px 0 8px 18px; }
+    .privacy-content li { font-size: 13px; line-height: 1.7; color: var(--text-muted); margin-bottom: 4px; }
+
+    /* ==========================================================
+       CONFIG MODAL
+    ========================================================== */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.75);
+      z-index: 1000;
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s var(--ease-out);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-sheet {
+      width: 100%; max-width: 480px;
+      background: var(--bg-card-2);
+      border-radius: 20px 20px 0 0;
+      border-top: 1px solid var(--border-light);
+      padding: 16px 20px 40px;
+      transform: translateY(100%);
+      transition: transform .3s var(--ease-out);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.open .modal-sheet { transform: translateY(0); }
+    .modal-handle { width: 40px; height: 4px; background: var(--border-light); border-radius: 99px; margin: 0 auto 20px; }
+    .modal-title { font-family: var(--font-title); font-size: 18px; color: var(--primary); margin-bottom: 20px; }
+    .modal-close-btn { position: absolute; top: 16px; right: 18px; background: none; border: none; color: var(--text-muted); }
+    .modal-close-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* ==========================================================
+       TOAST NOTIFICATIONS
+    ========================================================== */
+    #toast-container {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 14px);
+      left: 50%; transform: translateX(-50%);
+      width: calc(100% - 36px); max-width: 444px;
+      z-index: 3000;
+      display: flex; flex-direction: column; gap: 8px; align-items: center;
+      pointer-events: none;
+    }
+    .toast {
+      width: 100%; max-width: 400px;
+      background: #1a2540;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      font-size: 13px;
+      animation: toastIn .3s var(--ease-out), toastOut .3s var(--ease-out) forwards;
+      animation-delay: 0s, 2.7s;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+    .toast-icon { font-size: 16px; flex-shrink: 0; }
+    .toast-text { flex: 1; color: var(--text-main); }
+    .toast.success { border-color: rgba(16,185,129,.4); }
+    .toast.error   { border-color: rgba(239,68,68,.4); }
+    .toast.info    { border-color: rgba(59,130,246,.4); }
+    .toast.warning { border-color: rgba(245,158,11,.4); }
+
+    /* ==========================================================
+       UTILITIES
+    ========================================================== */
+    .text-gold { color: var(--primary); }
+    .text-muted { color: var(--text-muted); }
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 11px; }
+    .fw-bold { font-weight: 700; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-8 { margin-bottom: 8px; }
+    .flex-row { display: flex; align-items: center; gap: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+    .empty-state svg { margin: 0 auto 14px; opacity: .4; width: 40px; height: 40px; stroke: var(--text-muted); fill: none; stroke-width: 1.5; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOAST CONTAINER
+============================================================ -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- ============================================================
+     ONBOARDING OVERLAY
+============================================================ -->
+<div id="onboarding-overlay">
+  <div class="logo-pulse">
+    <svg width="72" height="72" viewBox="0 0 64 64" fill="none">
+      <path d="M12 24C12 12.95 20.95 4 32 4C43.05 4 52 12.95 52 24V44C52 48.42 48.42 52 44 52H20C15.58 52 12 48.42 12 44V24Z" fill="#0f172a" stroke="#d4af37" stroke-width="2"/>
+      <path d="M32 12V36" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 26C22 26 27 22 32 26C37 30 42 26 42 26" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="32" cy="44" r="3" fill="#d4af37"/>
+    </svg>
+  </div>
+  <div class="onboarding-card">
+    <h1 class="ob-title">SEMEADOR</h1>
+    <p class="ob-sub">Seu companheiro teológico para leitura inteligente, reflexão profunda e aprofundamento bíblico com IA.</p>
+
+    <div class="form-group">
+      <label class="form-label" for="ob-name">Como podemos chamar você?</label>
+      <input type="text" id="ob-name" class="form-input" placeholder="Seu primeiro nome..." maxlength="40" autocomplete="given-name">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="ob-goal">Meta de Leitura</label>
+      <select id="ob-goal" class="form-input">
+        <option value="devocional">Leitura Devocional — 1 Cap/dia</option>
+        <option value="moderado">Leitura Constante — 2 Cap/dia</option>
+        <option value="anual">Meta Anual — 3 Cap/dia</option>
+        <option value="intenso">Estudo Intensivo — 5+ Cap/dia</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="ob-translation">Tradução Preferida</label>
+      <select id="ob-translation" class="form-input">
+        <option value="almeida">Almeida Revista e Corrigida (PT)</option>
+        <option value="web">World English Bible (EN)</option>
+        <option value="kjv">King James Version (EN)</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" id="ob-start-btn">
+      <svg viewBox="0 0 24 24"><path d="M5 12l14 0M13 6l6 6-6 6"/></svg>
+      Começar Jornada
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APP ROOT
+============================================================ -->
+<div id="app-root">
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+        <path d="M12 24C12 12.95 20.95 4 32 4C43.05 4 52 12.95 52 24V44C52 48.42 48.42 52 44 52H20C15.58 52 12 48.42 12 44V24Z" fill="none" stroke="#d4af37" stroke-width="3"/>
+        <path d="M32 12V36" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/>
+        <path d="M22 26C22 26 27 22 32 26C37 30 42 26 42 26" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="32" cy="44" r="3" fill="#d4af37"/>
+      </svg>
+      Semeador
+    </div>
+    <span class="page-title" id="page-title"></span>
+    <div class="header-actions">
+      <button class="icon-btn" id="search-btn" title="Buscar" onclick="navigateTo('bible')" aria-label="Buscar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openConfigModal()" title="Configurações" aria-label="Configurações">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.1a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Scrollable Content -->
+  <main class="app-content" id="app-content">
+
+    <!-- =========================================
+         DASHBOARD
+    ========================================= -->
+    <section id="dashboard-section" class="view-section active">
+      <div class="greeting-block">
+        <p class="greeting-label">✨ Bem-vindo de volta,</p>
+        <h2 class="greeting-name">Olá, <span id="dash-name">Leitor</span>!</h2>
+        <p class="greeting-sub" id="dash-quote">"A Palavra é lâmpada para os meus pés."</p>
+      </div>
+
+      <div class="section-gap">
+        <!-- Verse of the Day -->
+        <div class="card verse-card card-gold">
+          <div class="card-header">
+            <span class="card-title">Versículo do Dia</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <p class="verse-text-display" id="dash-verse-text">"Lâmpada para os meus pés é a tua palavra e luz para o meu caminho."</p>
+          <span class="verse-ref-display" id="dash-verse-ref">Salmos 119:105</span>
+        </div>
+
+        <!-- Weekly Progress -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hábito Semanal</div>
+              <div class="card-subtitle" id="dash-pct-label">0 capítulos esta semana</div>
+            </div>
+            <span style="font-size:11px;color:var(--primary);font-weight:700;" id="dash-pct-num">0%</span>
+          </div>
+          <div class="progress-week" id="week-tracker"></div>
+          <div class="progress-bar-wrap mt-8">
+            <div class="progress-bar-fill" id="week-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Quick Access -->
+        <div class="quick-grid">
+          <button class="quick-card highlighted" onclick="navigateTo('bible')">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Leitor Bíblico
+          </button>
+          <button class="quick-card" onclick="navigateTo('teacher')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            IA Professor
+          </button>
+          <button class="quick-card" onclick="navigateTo('torah')">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            Torah
+          </button>
+          <button class="quick-card" onclick="navigateTo('theology')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Teologia
+          </button>
+        </div>
+
+        <!-- Continue Reading -->
+        <div class="card" style="cursor:pointer;" onclick="navigateTo('bible')">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div class="card-title">Continuar Leitura</div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M5 12l14 0M13 6l6 6-6 6"/></svg>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);" id="dash-continue-label">Toque para iniciar sua leitura de hoje</p>
+          <div class="progress-bar-wrap mt-8"><div class="progress-bar-fill" id="dash-progress-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         BIBLE READER
+    ========================================= -->
+    <section id="bible-section" class="view-section">
+      <!-- Book / Chapter Selectors -->
+      <div class="bible-controls">
+        <div class="selector-wrap" style="flex:2;">
+          <select id="book-sel" onchange="onBookChange()"><!-- populated by JS --></select>
+        </div>
+        <div class="selector-wrap" style="max-width:110px;">
+          <select id="chap-sel" onchange="loadChapter()"><!-- populated by JS --></select>
+        </div>
+      </div>
+
+      <!-- Illustration Panel -->
+      <div class="illustration-wrap" id="illus-wrap">
+        <img id="illus-img" src="" alt="Ilustração Bíblica" loading="lazy">
+        <div class="illustration-overlay">
+          <span class="illustration-caption" id="illus-caption">Ilustração da Passagem</span>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="reader-toolbar">
+        <button class="toolbar-btn" onclick="changeFontSize(-2)" title="Diminuir fonte">A−</button>
+        <button class="toolbar-btn" onclick="changeFontSize(2)" title="Aumentar fonte">A+</button>
+        <button class="toolbar-btn" id="font-toggle-btn" onclick="toggleFont()">Serif</button>
+        <span class="toolbar-sep"></span>
+        <button class="toolbar-btn" id="illus-toggle-btn" onclick="toggleIllustration()">Ocultar Arte</button>
+      </div>
+
+      <!-- Bible Text -->
+      <div class="reader-area">
+        <h3 class="chapter-heading" id="chapter-heading"></h3>
+        <!-- Skeleton -->
+        <div class="skeleton-wrap" id="bible-skeleton">
+          <div class="skeleton" style="height:14px;width:95%"></div>
+          <div class="skeleton" style="height:14px;width:88%"></div>
+          <div class="skeleton" style="height:14px;width:92%"></div>
+          <div class="skeleton" style="height:14px;width:80%"></div>
+          <div class="skeleton" style="height:14px;width:95%"></div>
+          <div class="skeleton" style="height:14px;width:75%"></div>
+          <div class="skeleton" style="height:14px;width:89%"></div>
+        </div>
+        <div id="bible-text" class="bible-text" style="display:none;"></div>
+      </div>
+
+      <!-- Advance Chapter -->
+      <div class="advance-btn-wrap">
+        <button class="btn btn-primary" onclick="advanceChapter()">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;"><path d="M9 18l6-6-6-6"/></svg>
+          Concluir Capítulo e Avançar
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         READING / REFLEXÃO
+    ========================================= -->
+    <section id="reading-section" class="view-section">
+      <div class="card" style="margin:18px 18px 0;border-color:rgba(212,175,55,.3);">
+        <h2 class="card-title" style="font-size:15px;" id="reading-chapter-title">Reflexão — João 1</h2>
+        <p class="card-subtitle" id="reading-chapter-sub">Estudo e meditação sobre a passagem</p>
+      </div>
+
+      <div class="tabs-bar" style="margin-top:16px;">
+        <button class="tab-btn active" id="tab-context-btn" onclick="switchTab('context')">Contexto & Resumo</button>
+        <button class="tab-btn" id="tab-notes-btn" onclick="switchTab('notes')">Diário & Anotações</button>
+      </div>
+
+      <!-- Context Tab -->
+      <div class="tab-panel active" id="tab-context">
+        <div class="section-gap">
+          <div class="card">
+            <div class="reflection-section-title">📖 Resumo Teológico</div>
+            <p class="reflection-body" id="ref-summary">Carregando análise teológica...</p>
+
+            <hr class="section-divider">
+
+            <div class="reflection-section-title">🏛️ Contexto Histórico</div>
+            <p class="reflection-body" id="ref-history">Carregando contexto histórico...</p>
+
+            <hr class="section-divider">
+
+            <div class="reflection-section-title">🌱 Aplicação Prática</div>
+            <p class="reflection-body" id="ref-practical">Carregando aplicação prática...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes Tab -->
+      <div class="tab-panel" id="tab-notes">
+        <div class="section-gap">
+          <div class="card">
+            <div class="flex-between mb-8">
+              <div class="card-title">Minhas Notas</div>
+              <div class="autosave-row"><span class="autosave-dot"></span>Salvo automaticamente</div>
+            </div>
+            <textarea
+              id="note-textarea"
+              class="note-textarea"
+              placeholder="O que Deus falou com você nesta passagem? Escreva reflexões, orações ou observações..."
+              oninput="autoSaveNote()"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         AI TEACHER
+    ========================================= -->
+    <section id="teacher-section" class="view-section">
+      <div class="suggestions-row" id="suggestions-row">
+        <button class="suggestion-chip" onclick="askSuggested('O que significa \"Graça\" em grego?')">Graça no grego?</button>
+        <button class="suggestion-chip" onclick="askSuggested('Quem escreveu o livro de Romanos?')">Quem escreveu Romanos?</button>
+        <button class="suggestion-chip" onclick="askSuggested('Explique a Parábola do Semeador')">Parábola do Semeador</button>
+        <button class="suggestion-chip" onclick="askSuggested('Qual a diferença entre Evangelho e Epístola?')">Evangelho vs Epístola</button>
+        <button class="suggestion-chip" onclick="askSuggested('O que é a Trindade na teologia cristã?')">A Trindade</button>
+      </div>
+
+      <div class="chat-wrap">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg ai">
+            🎓 Olá! Sou o <strong>Professor Teológico</strong> do Semeador.<br><br>
+            Posso explicar versículos, contextos históricos, termos hebraicos e gregos, ou qualquer dúvida sobre as escrituras.<br><br>
+            Como posso ajudar seu estudo hoje?
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <textarea
+            id="chat-input"
+            class="chat-textarea"
+            placeholder="Pergunte ao Professor Teológico..."
+            onkeydown="handleChatKey(event)"
+            rows="1"
+            oninput="autoResizeTextarea(this)"
+          ></textarea>
+          <button class="chat-send-btn" onclick="sendChat()" aria-label="Enviar mensagem">
+            <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         TORAH
+    ========================================= -->
+    <section id="torah-section" class="view-section">
+      <div class="card torah-intro">
+        <div class="card-title" style="margin-bottom:10px;">📜 A Torah — O Pentateuco</div>
+        <p class="torah-intro-text">
+          A Torah (תּוֹרָה) é a Lei ou Instrução divina. Os cinco primeiros livros da Bíblia formam o alicerce de toda a revelação bíblica — a base sobre a qual o Antigo e o Novo Testamento são construídos.
+        </p>
+      </div>
+
+      <div class="section-gap">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">Os Cinco Livros</div>
+          <div class="torah-books-grid" id="torah-books-grid">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">🔑 Temas Centrais da Torah</div>
+          <div style="display:flex;flex-direction:column;gap:10px;" id="torah-themes">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div class="card card-gold">
+          <div class="card-title" style="margin-bottom:10px;">📖 Passagem para Meditar</div>
+          <p class="verse-text-display" style="font-size:14px;">"Não se aparte da tua boca este livro da lei; antes, medita nele dia e noite, para que guardes e faças conforme tudo quanto nele está escrito."</p>
+          <span class="verse-ref-display">Josué 1:8</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         THEOLOGY GLOSSARY
+    ========================================= -->
+    <section id="theology-section" class="view-section">
+      <div class="theology-search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" id="theology-search" class="theology-search-input form-input" placeholder="Buscar termo teológico...">
+      </div>
+
+      <div class="section-gap">
+        <div class="card" id="glossary-list">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         OFFLINE MANAGER
+    ========================================= -->
+    <section id="offline-section" class="view-section">
+      <div class="section-gap">
+        <div class="offline-status-banner">
+          <div class="offline-dot" id="online-dot"></div>
+          <div>
+            <div class="offline-status-text" id="online-status-text">Conectado à Internet</div>
+            <div class="offline-status-sub" id="online-status-sub">Textos bíblicos carregados da API online</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">📦 Textos Disponíveis Offline</div>
+          <div id="offline-cache-list">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">ℹ️ Como Funciona</div>
+          <p style="font-size:13px;line-height:1.7;color:var(--text-muted);">
+            O Semeador salva automaticamente os capítulos que você lê no armazenamento local do seu dispositivo. Quando você estiver sem internet, esses capítulos estarão disponíveis instantaneamente.
+          </p>
+          <div style="margin-top:14px;">
+            <button class="btn btn-secondary" onclick="clearOfflineCache()">
+              <svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Limpar Cache
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         PROFILE
+    ========================================= -->
+    <section id="profile-section" class="view-section">
+      <div class="profile-hero">
+        <div class="avatar-large" id="profile-avatar">L</div>
+        <div>
+          <div class="profile-name" id="profile-name">Leitor</div>
+          <div class="profile-goal" id="profile-goal">Meta: Leitura Devocional</div>
+        </div>
+      </div>
+
+      <div class="section-gap">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-chapters">0</div>
+            <div class="stat-lbl">Cap. Lidos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-streak">0</div>
+            <div class="stat-lbl">Dias Seguidos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-notes">0</div>
+            <div class="stat-lbl">Notas Salvas</div>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">🏆 Conquistas</div>
+          <div class="badge-grid">
+            <div class="badge-item" id="badge-seed">
+              <div class="badge-icon-wrap">🌱</div>
+              <span class="badge-lbl">Semente</span>
+            </div>
+            <div class="badge-item" id="badge-scholar">
+              <div class="badge-icon-wrap">🎓</div>
+              <span class="badge-lbl">Teólogo Jr</span>
+            </div>
+            <div class="badge-item" id="badge-genesis">
+              <div class="badge-icon-wrap">🌍</div>
+              <span class="badge-lbl">Gênesis</span>
+            </div>
+            <div class="badge-item" id="badge-faithful">
+              <div class="badge-icon-wrap">🔥</div>
+              <span class="badge-lbl">Fiel</span>
+            </div>
+            <div class="badge-item" id="badge-prayer">
+              <div class="badge-icon-wrap">🙏</div>
+              <span class="badge-lbl">Oração</span>
+            </div>
+            <div class="badge-item" id="badge-torah">
+              <div class="badge-icon-wrap">📜</div>
+              <span class="badge-lbl">Torah</span>
+            </div>
+            <div class="badge-item" id="badge-ai">
+              <div class="badge-icon-wrap">🤖</div>
+              <span class="badge-lbl">Prof. IA</span>
+            </div>
+            <div class="badge-item" id="badge-century">
+              <div class="badge-icon-wrap">💯</div>
+              <span class="badge-lbl">Centenário</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Journal -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">📓 Meu Diário Espiritual</div>
+          <div id="journal-list">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <p>Nenhuma anotação ainda.<br>Vá ao Leitor, abra a aba Reflexão e escreva.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">⚙️ Configurações</div>
+          <button class="btn btn-danger" onclick="confirmReset()">Resetar Todo o Progresso</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         PRIVACY
+    ========================================= -->
+    <section id="privacy-section" class="view-section">
+      <div class="privacy-content">
+        <h2>🔒 Política de Privacidade</h2>
+        <p>Última atualização: agosto de 2026</p>
+
+        <h3>1. Dados Coletados</h3>
+        <p>O Semeador é um aplicativo local que <strong>não coleta nem transmite dados pessoais</strong> a servidores externos, exceto:</p>
+        <ul>
+          <li>Textos bíblicos são carregados da API pública <strong>bible-api.com</strong>.</li>
+          <li>Respostas da IA são processadas pela <strong>API do Google Gemini</strong>, usando a chave que você mesmo fornece.</li>
+        </ul>
+
+        <h3>2. Armazenamento Local</h3>
+        <p>Todas as suas informações (nome, progresso, notas, destaques, favoritos e API Key) são salvas <strong>exclusivamente no armazenamento local</strong> do seu dispositivo (<code>localStorage</code>). Nenhum dado é enviado a nossos servidores.</p>
+
+        <h3>3. API Key Gemini</h3>
+        <p>Sua chave de API do Google Gemini é armazenada localmente e usada apenas para requisições diretas à API do Google. Nunca é transmitida a outros servidores.</p>
+
+        <h3>4. Cookies</h3>
+        <p>O Semeador não utiliza cookies de rastreamento ou publicidade. O <code>localStorage</code> é utilizado apenas para persistir suas preferências e progresso.</p>
+
+        <h3>5. Seus Direitos</h3>
+        <p>Você pode apagar todos os seus dados a qualquer momento através de <strong>Configurações → Resetar Progresso</strong>. Esta ação é irreversível.</p>
+
+        <h3>6. Contato</h3>
+        <p>Para dúvidas, entre em contato pelo aplicativo Semeador no Base44.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-dashboard" onclick="navigateTo('dashboard')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Início
+    </button>
+    <button class="nav-item" id="nav-bible" onclick="navigateTo('bible')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Bíblia
+    </button>
+    <button class="nav-item" id="nav-reading" onclick="navigateTo('reading')">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      Reflexão
+    </button>
+    <button class="nav-item" id="nav-teacher" onclick="navigateTo('teacher')">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      IA
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="navigateTo('profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Perfil
+    </button>
+  </nav>
+
+</div><!-- /#app-root -->
+
+<!-- ============================================================
+     VERSE ACTION BOTTOM SHEET
+============================================================ -->
+<div class="verse-sheet-backdrop" id="verse-backdrop" onclick="closeVerseSheet()"></div>
+<div class="verse-sheet" id="verse-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="sheet-verse-label">Versículo 1</div>
+  <div class="sheet-actions">
+    <button class="sheet-action-btn" id="sheet-highlight-btn" onclick="toggleHighlight()">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Destacar
+    </button>
+    <button class="sheet-action-btn" id="sheet-bookmark-btn" onclick="toggleBookmark()">
+      <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      Favoritar
+    </button>
+    <button class="sheet-action-btn" onclick="askAIAboutVerse()">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Explicar IA
+    </button>
+    <button class="sheet-action-btn" onclick="shareVerse()">
+      <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      Compartilhar
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     CONFIG MODAL
+============================================================ -->
+<div class="modal-overlay" id="config-modal" onclick="handleConfigBackdropClick(event)">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Configurações">
+    <div class="modal-handle"></div>
+    <button class="modal-close-btn" onclick="closeConfigModal()" aria-label="Fechar configurações">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h3 class="modal-title">Configurações</h3>
+
+    <div class="form-group">
+      <label class="form-label" for="cfg-apikey">🔑 Google Gemini API Key</label>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Necessária para respostas avançadas ilimitadas com o Professor IA. <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--primary);text-decoration:underline;">Obter chave gratuita</a>.</p>
+      <input type="password" id="cfg-apikey" class="form-input" placeholder="AIzaSy...">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="cfg-translation">📖 Tradução Bíblica</label>
+      <select id="cfg-translation" class="form-input">
+        <option value="almeida">Almeida Revista e Corrigida (PT)</option>
+        <option value="web">World English Bible (EN)</option>
+        <option value="kjv">King James Version (EN)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="cfg-name">👤 Seu Nome</label>
+      <input type="text" id="cfg-name" class="form-input" placeholder="Como ser chamado?" maxlength="40">
+    </div>
+
+    <button class="btn btn-primary" onclick="saveConfig()" style="margin-bottom:10px;">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Salvar Configurações
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     APPLICATION LOGIC
+============================================================ -->
+<script>
+'use strict';
+
+/* =============================================================
+   BIBLE DATA
+============================================================= */
+const BIBLE_BOOKS = [
+  // Novo Testamento
+  { name:"Mateus",           abbr:"matthew",       chapters:28, group:"NT" },
+  { name:"Marcos",           abbr:"mark",          chapters:16, group:"NT" },
+  { name:"Lucas",            abbr:"luke",          chapters:24, group:"NT" },
+  { name:"João",             abbr:"john",          chapters:21, group:"NT" },
+  { name:"Atos",             abbr:"acts",          chapters:28, group:"NT" },
+  { name:"Romanos",          abbr:"romans",        chapters:16, group:"NT" },
+  { name:"1 Coríntios",      abbr:"1corinthians",  chapters:16, group:"NT" },
+  { name:"2 Coríntios",      abbr:"2corinthians",  chapters:13, group:"NT" },
+  { name:"Gálatas",          abbr:"galatians",     chapters:6,  group:"NT" },
+  { name:"Efésios",          abbr:"ephesians",     chapters:6,  group:"NT" },
+  { name:"Filipenses",       abbr:"philippians",   chapters:4,  group:"NT" },
+  { name:"Colossenses",      abbr:"colossians",    chapters:4,  group:"NT" },
+  { name:"1 Tessalonicenses",abbr:"1thessalonians",chapters:5,  group:"NT" },
+  { name:"2 Tessalonicenses",abbr:"2thessalonians",chapters:3,  group:"NT" },
+  { name:"1 Timóteo",        abbr:"1timothy",      chapters:6,  group:"NT" },
+  { name:"2 Timóteo",        abbr:"2timothy",      chapters:4,  group:"NT" },
+  { name:"Tito",             abbr:"titus",         chapters:3,  group:"NT" },
+  { name:"Filemom",          abbr:"philemon",      chapters:1,  group:"NT" },
+  { name:"Hebreus",          abbr:"hebrews",       chapters:13, group:"NT" },
+  { name:"Tiago",            abbr:"james",         chapters:5,  group:"NT" },
+  { name:"1 Pedro",          abbr:"1peter",        chapters:5,  group:"NT" },
+  { name:"2 Pedro",          abbr:"2peter",        chapters:3,  group:"NT" },
+  { name:"1 João",           abbr:"1john",         chapters:5,  group:"NT" },
+  { name:"2 João",           abbr:"2john",         chapters:1,  group:"NT" },
+  { name:"3 João",           abbr:"3john",         chapters:1,  group:"NT" },
+  { name:"Judas",            abbr:"jude",          chapters:1,  group:"NT" },
+  { name:"Apocalipse",       abbr:"revelation",    chapters:22, group:"NT" },
+  // Velho Testamento
+  { name:"Gênesis",          abbr:"genesis",       chapters:50, group:"VT" },
+  { name:"Êxodo",            abbr:"exodus",        chapters:40, group:"VT" },
+  { name:"Levítico",         abbr:"leviticus",     chapters:27, group:"VT" },
+  { name:"Números",          abbr:"numbers",       chapters:36, group:"VT" },
+  { name:"Deuteronômio",     abbr:"deuteronomy",   chapters:34, group:"VT" },
+  { name:"Josué",            abbr:"joshua",        chapters:24, group:"VT" },
+  { name:"Juízes",           abbr:"judges",        chapters:21, group:"VT" },
+  { name:"Rute",             abbr:"ruth",          chapters:4,  group:"VT" },
+  { name:"1 Samuel",         abbr:"1samuel",       chapters:31, group:"VT" },
+  { name:"2 Samuel",         abbr:"2samuel",       chapters:24, group:"VT" },
+  { name:"1 Reis",           abbr:"1kings",        chapters:22, group:"VT" },
+  { name:"2 Reis",           abbr:"2kings",        chapters:25, group:"VT" },
+  { name:"1 Crônicas",       abbr:"1chronicles",   chapters:29, group:"VT" },
+  { name:"2 Crônicas",       abbr:"2chronicles",   chapters:36, group:"VT" },
+  { name:"Esdras",           abbr:"ezra",          chapters:10, group:"VT" },
+  { name:"Neemias",          abbr:"nehemiah",      chapters:13, group:"VT" },
+  { name:"Ester",            abbr:"esther",        chapters:10, group:"VT" },
+  { name:"Jó",               abbr:"job",           chapters:42, group:"VT" },
+  { name:"Salmos",           abbr:"psalms",        chapters:150,group:"VT" },
+  { name:"Provérbios",       abbr:"proverbs",      chapters:31, group:"VT" },
+  { name:"Eclesiastes",      abbr:"ecclesiastes",  chapters:12, group:"VT" },
+  { name:"Cânticos",         abbr:"songofsolomon", chapters:8,  group:"VT" },
+  { name:"Isaías",           abbr:"isaiah",        chapters:66, group:"VT" },
+  { name:"Jeremias",         abbr:"jeremiah",      chapters:52, group:"VT" },
+  { name:"Lamentações",      abbr:"lamentations",  chapters:5,  group:"VT" },
+  { name:"Ezequiel",         abbr:"ezekiel",       chapters:48, group:"VT" },
+  { name:"Daniel",           abbr:"daniel",        chapters:12, group:"VT" },
+  { name:"Oseias",           abbr:"hosea",         chapters:14, group:"VT" },
+  { name:"Joel",             abbr:"joel",          chapters:3,  group:"VT" },
+  { name:"Amós",             abbr:"amos",          chapters:9,  group:"VT" },
+  { name:"Obadias",          abbr:"obadiah",       chapters:1,  group:"VT" },
+  { name:"Jonas",            abbr:"jonah",         chapters:4,  group:"VT" },
+  { name:"Miqueias",         abbr:"micah",         chapters:7,  group:"VT" },
+  { name:"Naum",             abbr:"nahum",         chapters:3,  group:"VT" },
+  { name:"Habacuque",        abbr:"habakkuk",      chapters:3,  group:"VT" },
+  { name:"Sofonias",         abbr:"zephaniah",     chapters:3,  group:"VT" },
+  { name:"Ageu",             abbr:"haggai",        chapters:2,  group:"VT" },
+  { name:"Zacarias",         abbr:"zechariah",     chapters:14, group:"VT" },
+  { name:"Malaquias",        abbr:"malachi",       chapters:4,  group:"VT" },
+];
+
+/* Offline fallback verses - selecional passagens chave */
+const OFFLINE_VERSES = {
+  "genesis_1": [
+    {verse:1,text:"No princípio, criou Deus os céus e a terra."},
+    {verse:2,text:"A terra era sem forma e vazia; e havia trevas sobre a face do abismo; e o Espírito de Deus se movia sobre a face das águas."},
+    {verse:3,text:"E disse Deus: Haja luz. E houve luz."},
+    {verse:4,text:"E viu Deus que era boa a luz; e fez Deus separação entre a luz e as trevas."},
+    {verse:5,text:"E Deus chamou à luz Dia; e às trevas chamou Noite. E foi a tarde e a manhã: o dia primeiro."},
+  ],
+  "john_1": [
+    {verse:1,text:"No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus."},
+    {verse:2,text:"Ele estava no princípio com Deus."},
+    {verse:3,text:"Todas as coisas foram feitas por ele, e sem ele nada do que foi feito se fez."},
+    {verse:4,text:"Nele estava a vida e a vida era a luz dos homens."},
+    {verse:5,text:"E a luz resplandece nas trevas, e as trevas não a compreenderam."},
+    {verse:14,text:"E o Verbo se fez carne e habitou entre nós, e vimos a sua glória, glória como do unigênito do Pai, cheio de graça e de verdade."},
+  ],
+  "psalms_23": [
+    {verse:1,text:"O Senhor é o meu pastor; nada me faltará."},
+    {verse:2,text:"Deitar-me faz em verdes pastos, guia-me mansamente a águas tranquilas."},
+    {verse:3,text:"Refrigera a minha alma; guia-me pelas veredas da justiça por amor do seu nome."},
+    {verse:4,text:"Ainda que eu andasse pelo vale da sombra da morte, não temeria mal algum, porque tu estás comigo; a tua vara e o teu cajado me consolam."},
+    {verse:5,text:"Preparas uma mesa perante mim na presença dos meus inimigos, unges a minha cabeça com óleo; o meu cálice transborda."},
+    {verse:6,text:"Certamente que a bondade e a misericórdia me seguirão todos os dias da minha vida; e habitarei na casa do Senhor por longos dias."},
+  ],
+  "romans_8": [
+    {verse:1,text:"Portanto, agora nenhuma condenação há para os que estão em Cristo Jesus, que não andam segundo a carne, mas segundo o Espírito."},
+    {verse:28,text:"E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus, daqueles que são chamados segundo o seu propósito."},
+    {verse:38,text:"Porque estou persuadido de que nem a morte, nem a vida, nem os anjos, nem os principados, nem as potestades, nem o presente, nem o porvir,"},
+    {verse:39,text:"Nem a altura, nem a profundidade, nem alguma outra criatura nos poderá separar do amor de Deus, que está em Cristo Jesus nosso Senhor."},
+  ],
+};
+
+/* Verses of the Day rotation */
+const DAILY_VERSES = [
+  { text:"Lâmpada para os meus pés é a tua palavra e luz para o meu caminho.", ref:"Salmos 119:105" },
+  { text:"Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.", ref:"João 3:16" },
+  { text:"Tudo posso naquele que me fortalece.", ref:"Filipenses 4:13" },
+  { text:"O Senhor é o meu pastor; nada me faltará.", ref:"Salmos 23:1" },
+  { text:"Não te apresses em palavras e não te precipite o teu coração em proferir alguma coisa diante de Deus; porque Deus está no céu e tu, na terra; portanto, sejam poucas as tuas palavras.", ref:"Eclesiastes 5:2" },
+  { text:"Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.", ref:"Provérbios 3:5" },
+  { text:"Sede fortes e corajosos. Não temais, nem vos atemorizeis diante deles; porque o Senhor teu Deus é o que vai contigo.", ref:"Deuteronômio 31:6" },
+  { text:"Busquem primeiro o Reino de Deus e a sua justiça, e todas estas coisas vos serão acrescentadas.", ref:"Mateus 6:33" },
+  { text:"O amor é paciente, é bondoso; o amor não é ciumento, nem fanfarrão, nem orgulhoso.", ref:"1 Coríntios 13:4" },
+  { text:"E a paz de Deus, que excede todo o entendimento, guardará os vossos corações e os vossos pensamentos em Cristo Jesus.", ref:"Filipenses 4:7" },
+];
+
+/* Illustrations by book */
+const BOOK_ILLUSTRATIONS = {
+  genesis:    { url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/640px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg", caption:"Criação de Adão — Michelangelo" },
+  exodus:     { url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Dore_new_jerusalem.jpg/640px-Dore_new_jerusalem.jpg", caption:"Ilustração — Gustave Doré" },
+  psalms:     { url:"https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=600&q=80", caption:"Salmos: Descanso em Verdes Pastos" },
+  john:       { url:"https://images.unsplash.com/photo-1447069387593-a5de0862481e?w=600&q=80", caption:"O Verbo e a Luz do Mundo" },
+  revelation: { url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Dore_new_jerusalem.jpg/640px-Dore_new_jerusalem.jpg", caption:"A Nova Jerusalém — Gustave Doré" },
+  romans:     { url:"https://images.unsplash.com/photo-1455642302254-aa96fdd8a536?w=600&q=80", caption:"Cartas de Paulo — Doutrina e Graça" },
+  default:    { url:"https://images.unsplash.com/photo-1504051771394-dd2e66b2e08f?w=600&q=80", caption:"Semeador — Estudo e Meditação" },
+};
+
+/* Torah books */
+const TORAH_BOOKS = [
+  { name:"Gênesis",     emoji:"🌍", subtitle:"50 capítulos — A Criação e os Patriarcas" },
+  { name:"Êxodo",       emoji:"🔥", subtitle:"40 capítulos — O Êxodo do Egito e a Lei" },
+  { name:"Levítico",    emoji:"🕎", subtitle:"27 capítulos — Leis de Santidade" },
+  { name:"Números",     emoji:"🏕️", subtitle:"36 capítulos — A Peregrinação no Deserto" },
+  { name:"Deuteronômio",emoji:"📜", subtitle:"34 capítulos — Segundo Discurso de Moisés" },
+];
+
+const TORAH_THEMES = [
+  { icon:"✨", title:"Criação (Bereshit)", text:"Deus cria o universo ex nihilo. O ser humano é formado à Sua imagem e semelhança." },
+  { icon:"🤝", title:"Aliança (Brit)",    text:"Deus estabelece pactos com Noé, Abraão, Moisés e Israel — promessas eternas de relacionamento." },
+  { icon:"⛔", title:"A Lei (Torah)",     text:"Os 613 mandamentos ensinados a Moisés revelam o caráter santo de Deus e guiam a vida do povo." },
+  { icon:"🕊️", title:"Redenção (Geulah)",text:"O Êxodo prefigura a redenção maior que viria em Cristo — libertação do pecado e da morte." },
+];
+
+/* Theology glossary */
+const GLOSSARY = [
+  { term:"Graça", lang:"Grego: Charis (χάρις)", def:"Favor imerecido de Deus. A salvação não é concedida por méritos humanos, mas pela bondade soberana do Senhor. É o fundamento de toda a soteriologia cristã.", refs:"Ef 2:8-9; Rm 3:24" },
+  { term:"Fé", lang:"Grego: Pistis (πίστις)", def:"Confiança plena e obediência a Deus, baseada em Sua Palavra. No NT, a fé é o meio pelo qual a graça é recebida — não mera crença intelectual, mas comprometimento da vida.", refs:"Hb 11:1; Rm 1:17" },
+  { term:"Justificação", lang:"Grego: Dikaiósis", def:"Ato forense pelo qual Deus declara o pecador justo com base nos méritos de Cristo imputados a ele pela fé. O culpado é tratado como inocente.", refs:"Rm 5:1; Gl 2:16" },
+  { term:"Redenção", lang:"Grego: Apolýtrosis", def:"Libertação mediante pagamento de preço (ransom). Cristo pagou com Seu sangue o preço necessário para libertar a humanidade da escravidão do pecado e da morte.", refs:"1Pe 1:18-19; Ef 1:7" },
+  { term:"Expiação", lang:"Hebraico: Kippur (כִּפּוּר)", def:"Cobertura ou propiciação do pecado. No AT, feita por sacrifícios animais no Dia da Expiação (Yom Kippur). No NT, consumada definitivamente por Cristo na Cruz.", refs:"Lv 16; Hb 9:26" },
+  { term:"Encarnação", lang:"Teologia Sistemática", def:"O eterno Filho de Deus assumiu natureza humana completa, tornando-se plenamente Deus e plenamente homem na pessoa de Jesus Cristo, sem confusão ou mistura das duas naturezas.", refs:"Jo 1:14; Fp 2:6-8" },
+  { term:"Trindade", lang:"Latim: Trinitas", def:"Doutrina cristã de que o único Deus subsiste em três Pessoas distintas e co-iguais: Pai, Filho e Espírito Santo. Uma essência, três hipóstases.", refs:"Mt 28:19; 2Co 13:13" },
+  { term:"Propiciação", lang:"Grego: Hilasmós", def:"Sacrifício que satisfaz a ira justa de Deus contra o pecado, removendo-a. Cristo é a propiciação — agiu para restaurar o relacionamento entre Deus e a humanidade.", refs:"1Jo 2:2; Rm 3:25" },
+  { term:"Santificação", lang:"Grego: Hagiasmos", def:"Processo contínuo e gradual pelo qual o crente é transformado à imagem de Cristo, separado do pecado e dedicado a Deus. Distinto da justificação (pontual) — é progressivo.", refs:"1Ts 4:3; Fp 1:6" },
+  { term:"Escatologia", lang:"Grego: Eschaton", def:"Estudo das últimas coisas — morte, ressurreição, julgamento, fim dos tempos e a consumação do Reino de Deus. Abrange temas como parousia (vinda de Cristo) e nova criação.", refs:"1Ts 4:13-17; Ap 21" },
+  { term:"Logos", lang:"Grego: Λόγος", def:"Palavra ou Razão Divina. No prólogo de João, identifica Jesus como a eterna Palavra de Deus que se tornou carne — a auto-comunicação e revelação suprema do Pai à humanidade.", refs:"Jo 1:1-14" },
+  { term:"Shalom", lang:"Hebraico: שָׁלוֹם", def:"Muito mais que ausência de conflito — é o estado de integridade, completude e bem-estar pleno que Deus deseja para toda a criação. O estado final do Reino de Deus.", refs:"Nm 6:24-26; Is 9:6" },
+];
+
+/* =============================================================
+   APPLICATION STATE
+============================================================= */
+const DEFAULT_STATE = {
+  user: { name:"", goal:"devocional", translation:"almeida", geminiKey:"" },
+  currentBook: "João",
+  currentChapter: 1,
+  fontSize: 17,
+  isSerif: true,
+  showIllustration: true,
+  completedChapters: [],
+  bookmarks: [],
+  highlights: [],
+  notes: {},
+  chatHistory: [],
+  badges: {},
+  streak: 0,
+  lastReadDate: "",
+  weeklyLog: {},     // { "2026-08-10": 2 } — chapters read per day
+};
+
+let S = { ...DEFAULT_STATE }; // app state
+
+/* =============================================================
+   PERSISTENCE
+============================================================= */
+function saveState() {
+  try { localStorage.setItem('semeador_v2', JSON.stringify(S)); } catch(e) { console.warn('Save failed', e); }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('semeador_v2');
+    if (raw) {
+      // SECURITY: Validate JSON size before parsing (guard against oversized payloads)
+      if (raw.length > 500000) {
+        console.warn('State payload too large, resetting.');
+        localStorage.removeItem('semeador_v2');
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        throw new Error('Invalid state shape');
+      }
+      S = sanitizeLoadedState(deepMerge(DEFAULT_STATE, parsed));
+    }
+  } catch(e) {
+    console.warn('Load state failed, using defaults:', e.message);
+    S = JSON.parse(JSON.stringify(DEFAULT_STATE)); // deep clone
+  }
+}
+
+function deepMerge(target, source) {
+  // SECURITY: Prototype Pollution protection — skip __proto__, constructor, prototype
+  const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const out = { ...target };
+  for (const k in source) {
+    if (!Object.prototype.hasOwnProperty.call(source, k)) continue;
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    if (source[k] !== null && typeof source[k] === 'object' && !Array.isArray(source[k])) {
+      out[k] = deepMerge(target[k] || {}, source[k]);
+    } else {
+      out[k] = source[k];
+    }
+  }
+  return out;
+}
+
+/* Validates loaded state to guard against localStorage tampering */
+function sanitizeLoadedState(s) {
+  // Enforce type and length limits on sensitive fields
+  if (typeof s.user !== 'object' || s.user === null) s.user = {};
+  s.user.name        = typeof s.user.name === 'string'        ? s.user.name.slice(0, 60)   : '';
+  s.user.geminiKey   = typeof s.user.geminiKey === 'string'   ? s.user.geminiKey.slice(0, 200) : '';
+  s.user.translation = ['almeida','web','kjv'].includes(s.user.translation) ? s.user.translation : 'almeida';
+  s.user.goal        = ['devocional','moderado','anual','intenso'].includes(s.user.goal) ? s.user.goal : 'devocional';
+  // Clamp numeric values
+  s.fontSize  = Math.max(12, Math.min(30, Number(s.fontSize) || 17));
+  s.streak    = Math.max(0, Math.min(9999, Number(s.streak) || 0));
+  // Ensure arrays are actually arrays
+  if (!Array.isArray(s.completedChapters)) s.completedChapters = [];
+  if (!Array.isArray(s.bookmarks))         s.bookmarks = [];
+  if (!Array.isArray(s.highlights))        s.highlights = [];
+  if (!Array.isArray(s.chatHistory))       s.chatHistory = [];
+  // Cap arrays to prevent storage abuse
+  s.completedChapters = s.completedChapters.slice(0, 2000);
+  s.bookmarks         = s.bookmarks.slice(0, 500);
+  s.highlights        = s.highlights.slice(0, 500);
+  // Ensure objects
+  if (typeof s.notes !== 'object' || Array.isArray(s.notes))      s.notes = {};
+  if (typeof s.badges !== 'object' || Array.isArray(s.badges))    s.badges = {};
+  if (typeof s.weeklyLog !== 'object' || Array.isArray(s.weeklyLog)) s.weeklyLog = {};
+  // Cap individual notes length
+  for (const k of Object.keys(s.notes)) {
+    if (typeof s.notes[k] !== 'string') { delete s.notes[k]; continue; }
+    s.notes[k] = s.notes[k].slice(0, 5000);
+  }
+  return s;
+}
+
+/* =============================================================
+   TOAST NOTIFICATIONS
+============================================================= */
+function toast(message, type = 'info', duration = 3000) {
+  // SECURITY: Never set innerHTML with user-supplied content — use textContent
+  const icons = { success:'✅', error:'❌', info:'ℹ️', warning:'⚠️' };
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  // Limit concurrent toasts
+  if (container.children.length >= 4) container.firstChild?.remove();
+  const el = document.createElement('div');
+  el.className = `toast ${['success','error','info','warning'].includes(type) ? type : 'info'}`;
+  const iconEl = document.createElement('span');
+  iconEl.className = 'toast-icon';
+  iconEl.textContent = icons[type] || '💬';
+  const textEl = document.createElement('span');
+  textEl.className = 'toast-text';
+  textEl.textContent = String(message).slice(0, 200); // cap length, textContent is XSS-safe
+  el.appendChild(iconEl);
+  el.appendChild(textEl);
+  container.appendChild(el);
+  setTimeout(() => { el.remove(); }, Math.max(1500, Math.min(duration, 8000)));
+}
+
+/* =============================================================
+   NAVIGATION
+============================================================= */
+const PAGE_TITLES = {
+  dashboard: '',
+  bible:     'Leitor Bíblico',
+  reading:   'Reflexão & Notas',
+  teacher:   'Professor Teológico',
+  torah:     'Torah — Pentateuco',
+  theology:  'Glossário Teológico',
+  offline:   'Gerenciador Offline',
+  profile:   'Meu Perfil',
+  privacy:   'Privacidade',
+};
+
+let currentSection = 'dashboard';
+
+function navigateTo(sectionId) {
+  // Hide all
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const target = document.getElementById(`${sectionId}-section`);
+  if (!target) return;
+  target.classList.add('active');
+
+  // Update nav highlight
+  const navEl = document.getElementById(`nav-${sectionId}`);
+  if (navEl) navEl.classList.add('active');
+
+  // Update page title
+  const titleEl = document.getElementById('page-title');
+  const title = PAGE_TITLES[sectionId] || '';
+  if (title) {
+    titleEl.textContent = title;
+    titleEl.classList.add('visible');
+  } else {
+    titleEl.classList.remove('visible');
+    titleEl.textContent = '';
+  }
+
+  // Scroll to top
+  const content = document.getElementById('app-content');
+  content.scrollTo({ top: 0, behavior: 'smooth' });
+
+  currentSection = sectionId;
+
+  // Section-specific init
+  if (sectionId === 'profile')   initProfilePage();
+  if (sectionId === 'reading')   initReadingPage();
+  if (sectionId === 'offline')   refreshOfflinePage();
+  if (sectionId === 'dashboard') updateDashboard();
+
+  // Close verse sheet if open
+  closeVerseSheet();
+}
+
+/* =============================================================
+   ONBOARDING
+============================================================= */
+function initOnboarding() {
+  const overlay = document.getElementById('onboarding-overlay');
+  if (S.user.name) {
+    overlay.classList.add('hidden');
+    setTimeout(() => { overlay.style.display = 'none'; }, 400);
+    return;
+  }
+
+  overlay.style.display = 'flex';
+  overlay.classList.remove('hidden');
+
+  document.getElementById('ob-start-btn').addEventListener('click', () => {
+    const nameVal = document.getElementById('ob-name').value.trim();
+    if (!nameVal || nameVal.length < 2) {
+      toast('Por favor, informe seu nome (mínimo 2 caracteres).', 'warning');
+      document.getElementById('ob-name').focus();
+      return;
+    }
+    S.user.name = nameVal;
+    S.user.goal = document.getElementById('ob-goal').value;
+    S.user.translation = document.getElementById('ob-translation').value;
+    saveState();
+
+    overlay.classList.add('hidden');
+    setTimeout(() => { overlay.style.display = 'none'; }, 400);
+    updateDashboard();
+    toast(`Bem-vindo ao Semeador, ${nameVal}! 🌱`, 'success');
+  });
+}
+
+/* =============================================================
+   DASHBOARD
+============================================================= */
+function updateDashboard() {
+  // Name
+  const name = S.user.name || 'Leitor';
+  document.getElementById('dash-name').textContent = name;
+
+  // Daily verse
+  const day = new Date().getDate();
+  const v = DAILY_VERSES[day % DAILY_VERSES.length];
+  document.getElementById('dash-verse-text').textContent = `"${v.text}"`;
+  document.getElementById('dash-verse-ref').textContent = v.ref;
+
+  // Weekly tracker
+  updateWeeklyTracker();
+
+  // Continue reading label
+  const contLabel = document.getElementById('dash-continue-label');
+  const progBar = document.getElementById('dash-progress-bar');
+  const total = S.completedChapters.length;
+  const weeklyGoal = goalToWeeklyTarget(S.user.goal);
+  contLabel.textContent = `${S.currentBook} ${S.currentChapter} · ${total} cap. concluídos`;
+  const pct = Math.min(100, Math.round((weeklyChaptersRead() / weeklyGoal) * 100));
+  progBar.style.width = `${pct}%`;
+}
+
+function goalToWeeklyTarget(goal) {
+  const map = { devocional:7, moderado:14, anual:21, intenso:35 };
+  return map[goal] || 7;
+}
+
+function weeklyChaptersRead() {
+  const today = new Date();
+  let count = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    count += (S.weeklyLog[key] || 0);
+  }
+  return count;
+}
+
+function updateWeeklyTracker() {
+  const container = document.getElementById('week-tracker');
+  const dayNames = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const today = new Date();
+  const todayDay = today.getDay();
+  container.innerHTML = '';
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - todayDay + i);
+    const dateKey = d.toISOString().slice(0, 10);
+    const isToday = i === todayDay;
+    const isDone = (S.weeklyLog[dateKey] || 0) > 0;
+
+    const col = document.createElement('div');
+    col.className = 'day-col';
+    const dot = document.createElement('div');
+    dot.id = `dot-${i}`;
+    dot.className = 'day-dot' + (isDone ? ' done' : (isToday ? ' today' : ''));
+    dot.textContent = dayNames[i][0];
+    const lbl = document.createElement('div');
+    lbl.className = 'day-label';
+    lbl.textContent = dayNames[i];
+    col.appendChild(dot);
+    col.appendChild(lbl);
+    container.appendChild(col);
+  }
+
+  const weekly = weeklyChaptersRead();
+  const weeklyGoal = goalToWeeklyTarget(S.user.goal);
+  const pct = Math.min(100, Math.round((weekly / weeklyGoal) * 100));
+  document.getElementById('dash-pct-num').textContent = `${pct}%`;
+  document.getElementById('dash-pct-label').textContent = `${weekly} de ${weeklyGoal} capítulos esta semana`;
+  document.getElementById('week-bar').style.width = `${pct}%`;
+}
+
+/* =============================================================
+   BIBLE BOOK / CHAPTER SELECTORS
+============================================================= */
+function buildBookSelector() {
+  const sel = document.getElementById('book-sel');
+  sel.innerHTML = '';
+
+  const nt = document.createElement('optgroup'); nt.label = 'Novo Testamento';
+  const vt = document.createElement('optgroup'); vt.label = 'Velho Testamento';
+
+  BIBLE_BOOKS.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.name;
+    opt.textContent = b.name;
+    if (b.name === S.currentBook) opt.selected = true;
+    (b.group === 'NT' ? nt : vt).appendChild(opt);
+  });
+
+  sel.appendChild(nt);
+  sel.appendChild(vt);
+  buildChapterSelector();
+}
+
+function buildChapterSelector() {
+  const bookName = document.getElementById('book-sel').value;
+  const book = BIBLE_BOOKS.find(b => b.name === bookName);
+  const sel = document.getElementById('chap-sel');
+  sel.innerHTML = '';
+
+  if (!book) return;
+  for (let i = 1; i <= book.chapters; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `Cap ${i}`;
+    if (i === S.currentChapter && bookName === S.currentBook) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function onBookChange() {
+  // When book changes, reset chapter to 1 and rebuild chapter selector
+  const bookName = document.getElementById('book-sel').value;
+  S.currentBook = bookName;
+  S.currentChapter = 1;
+  buildChapterSelector();
+  loadChapter();
+}
+
+/* =============================================================
+   CHAPTER LOADING & RENDERING
+============================================================= */
+let currentFetchAbort = null; // AbortController for fetch
+
+function loadChapter() {
+  const bookName = document.getElementById('book-sel').value;
+  const chapNum = parseInt(document.getElementById('chap-sel').value) || 1;
+
+  S.currentBook = bookName;
+  S.currentChapter = chapNum;
+  saveState();
+
+  // Update illustration and heading
+  updateIllustration();
+  document.getElementById('chapter-heading').textContent = `${bookName} — Capítulo ${chapNum}`;
+
+  // Show skeleton, hide text
+  document.getElementById('bible-skeleton').style.display = 'flex';
+  document.getElementById('bible-text').style.display = 'none';
+  document.getElementById('bible-text').innerHTML = '';
+
+  // Abort any previous fetch
+  if (currentFetchAbort) { currentFetchAbort.abort(); }
+  currentFetchAbort = new AbortController();
+
+  const book = BIBLE_BOOKS.find(b => b.name === bookName);
+  const abbr = book ? book.abbr : bookName.toLowerCase();
+  const fallbackKey = `${abbr}_${chapNum}`;
+
+  // Check local offline fallback first
+  if (OFFLINE_VERSES[fallbackKey]) {
+    setTimeout(() => {
+      hideSkeleton();
+      renderVerses(OFFLINE_VERSES[fallbackKey]);
+    }, 250);
+    return;
+  }
+
+  // Check localStorage cache
+  const cacheKey = `semeador_cache_${abbr}_${chapNum}_${S.user.translation}`;
+  const cached = safeGetCache(cacheKey);
+  if (cached) {
+    setTimeout(() => {
+      hideSkeleton();
+      renderVerses(cached);
+    }, 200);
+    return;
+  }
+
+  // Fetch from API
+  const translation = S.user.translation || 'almeida';
+  const apiUrl = `https://bible-api.com/${encodeURIComponent(abbr)}+${chapNum}?translation=${translation}`;
+
+  fetch(apiUrl, { signal: currentFetchAbort.signal })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(data => {
+      if (data && Array.isArray(data.verses) && data.verses.length > 0) {
+        safeSetCache(cacheKey, data.verses);
+        hideSkeleton();
+        renderVerses(data.verses);
+      } else {
+        throw new Error('No verses in response');
+      }
+    })
+    .catch(err => {
+      if (err.name === 'AbortError') return; // Ignore aborted requests
+      console.warn('Fetch failed:', err.message);
+      hideSkeleton();
+      renderOfflineFallback(bookName, chapNum);
+    });
+}
+
+function safeGetCache(key) {
+  try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch { return null; }
+}
+function safeSetCache(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* quota exceeded: ignore */ }
+}
+
+function hideSkeleton() {
+  document.getElementById('bible-skeleton').style.display = 'none';
+  document.getElementById('bible-text').style.display = 'block';
+}
+
+function renderVerses(verses) {
+  const container = document.getElementById('bible-text');
+  container.innerHTML = '';
+  container.style.fontSize = `${S.fontSize}px`;
+  container.style.fontFamily = S.isSerif ? 'var(--font-reader)' : 'var(--font-ui)';
+
+  verses.forEach(v => {
+    const abbr = (BIBLE_BOOKS.find(b => b.name === S.currentBook) || {}).abbr || S.currentBook.toLowerCase();
+    const verseKey = `${abbr}_${S.currentChapter}_${v.verse}`;
+
+    const num = document.createElement('sup');
+    num.className = 'v-num';
+    num.textContent = v.verse;
+    num.setAttribute('aria-hidden', 'true');
+
+    const txt = document.createElement('span');
+    txt.className = 'v-span';
+    txt.dataset.key = verseKey;
+    txt.dataset.verse = v.verse;
+    txt.textContent = (v.text || '').trim() + ' ';
+
+    if (S.highlights.includes(verseKey)) txt.classList.add('highlighted');
+    if (S.bookmarks.includes(verseKey)) txt.classList.add('bookmarked');
+
+    txt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVerseSheet(v.verse, verseKey);
+    });
+
+    container.appendChild(num);
+    container.appendChild(txt);
+  });
+}
+
+/* Click outside bible verses to close sheet — attached ONCE at init to avoid memory leaks */
+function initBibleTextClickHandler() {
+  document.getElementById('bible-text').addEventListener('click', (e) => {
+    if (!e.target.classList.contains('v-span')) closeVerseSheet();
+  });
+}
+
+function renderOfflineFallback(bookName, chapNum) {
+  const container = document.getElementById('bible-text');
+  container.innerHTML = `
+    <div style="text-align:center;padding:24px 0;">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Você está offline ou a API está indisponível.<br>Este capítulo não está em cache local.</p>
+      <p style="font-family:var(--font-reader);font-size:15px;font-style:italic;color:var(--primary);margin-bottom:20px;">
+        "O Senhor guardará a tua entrada e a tua saída, desde agora e para sempre."<br>
+        <span style="font-size:11px;font-weight:700;">Salmos 121:8</span>
+      </p>
+      <button class="btn btn-secondary btn-sm" onclick="loadChapter()">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.75"/></svg>
+        Tentar Novamente
+      </button>
+    </div>`;
+}
+
+/* =============================================================
+   ILLUSTRATION
+============================================================= */
+function updateIllustration() {
+  const wrap = document.getElementById('illus-wrap');
+  if (!S.showIllustration) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+
+  const abbr = (BIBLE_BOOKS.find(b => b.name === S.currentBook) || {}).abbr || '';
+  const illus = BOOK_ILLUSTRATIONS[abbr] || BOOK_ILLUSTRATIONS.default;
+
+  const img = document.getElementById('illus-img');
+  const cap = document.getElementById('illus-caption');
+
+  // Fade transition
+  img.style.opacity = '0';
+  img.onload = () => { img.style.opacity = '1'; };
+  img.src = illus.url;
+  img.alt = illus.caption;
+  img.style.transition = 'opacity .4s';
+  cap.textContent = illus.caption;
+}
+
+function toggleIllustration() {
+  S.showIllustration = !S.showIllustration;
+  saveState();
+  document.getElementById('illus-toggle-btn').textContent = S.showIllustration ? 'Ocultar Arte' : 'Mostrar Arte';
+  updateIllustration();
+}
+
+/* =============================================================
+   READER SETTINGS
+============================================================= */
+function changeFontSize(delta) {
+  S.fontSize = Math.max(13, Math.min(28, S.fontSize + delta));
+  saveState();
+  const el = document.getElementById('bible-text');
+  if (el) el.style.fontSize = `${S.fontSize}px`;
+}
+
+function toggleFont() {
+  S.isSerif = !S.isSerif;
+  saveState();
+  const btn = document.getElementById('font-toggle-btn');
+  btn.textContent = S.isSerif ? 'Serif' : 'Sans-serif';
+  const el = document.getElementById('bible-text');
+  if (el) el.style.fontFamily = S.isSerif ? 'var(--font-reader)' : 'var(--font-ui)';
+}
+
+/* =============================================================
+   ADVANCE CHAPTER
+============================================================= */
+function advanceChapter() {
+  const bookName = S.currentBook;
+  const chapNum = S.currentChapter;
+
+  // Register chapter as read
+  registerRead(bookName, chapNum);
+
+  // Navigate to next chapter or book
+  const idx = BIBLE_BOOKS.findIndex(b => b.name === bookName);
+  if (idx === -1) return;
+  const book = BIBLE_BOOKS[idx];
+
+  if (chapNum < book.chapters) {
+    S.currentChapter = chapNum + 1;
+  } else {
+    const nextBook = BIBLE_BOOKS[(idx + 1) % BIBLE_BOOKS.length];
+    S.currentBook = nextBook.name;
+    S.currentChapter = 1;
+  }
+
+  saveState();
+
+  // Rebuild selectors with new position
+  buildBookSelector();
+  buildChapterSelector();
+
+  // Force chapter selector to match new chapter
+  const chapSel = document.getElementById('chap-sel');
+  const bookSel = document.getElementById('book-sel');
+  bookSel.value = S.currentBook;
+  buildChapterSelector();
+  chapSel.value = S.currentChapter;
+
+  loadChapter();
+  toast(`✅ Capítulo concluído! Avançando para ${S.currentBook} ${S.currentChapter}`, 'success');
+}
+
+/* =============================================================
+   READING PROGRESS & STREAK
+============================================================= */
+function registerRead(bookName, chapNum) {
+  const abbr = (BIBLE_BOOKS.find(b => b.name === bookName) || {}).abbr || bookName.toLowerCase();
+  const key = `${abbr}_${chapNum}`;
+
+  if (!S.completedChapters.includes(key)) {
+    S.completedChapters.push(key);
+  }
+
+  // Update weekly log
+  const todayKey = new Date().toISOString().slice(0, 10);
+  S.weeklyLog[todayKey] = (S.weeklyLog[todayKey] || 0) + 1;
+
+  // Streak logic (fix: properly handle gaps)
+  updateStreak();
+
+  // Achievements
+  if (abbr === 'genesis' || bookName === 'Gênesis') unlockBadge('badge-genesis');
+  if (S.completedChapters.length >= 1)  unlockBadge('badge-seed');
+  if (S.completedChapters.length >= 5)  unlockBadge('badge-faithful');
+  if (S.completedChapters.length >= 100) unlockBadge('badge-century');
+
+  saveState();
+  updateDashboard();
+}
+
+function updateStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+  if (S.lastReadDate === today) {
+    // Already read today — streak unchanged
+    return;
+  } else if (S.lastReadDate === yesterday) {
+    // Read yesterday — extend streak
+    S.streak += 1;
+  } else if (!S.lastReadDate) {
+    // First ever read
+    S.streak = 1;
+  } else {
+    // Missed one or more days — RESET streak
+    S.streak = 1;
+  }
+
+  S.lastReadDate = today;
+}
+
+/* =============================================================
+   VERSE ACTION SHEET
+============================================================= */
+let selectedVerseKey = null;
+let selectedVerseNum = null;
+
+function openVerseSheet(verseNum, verseKey) {
+  selectedVerseKey = verseKey;
+  selectedVerseNum = verseNum;
+
+  document.getElementById('sheet-verse-label').textContent = `${S.currentBook} ${S.currentChapter}:${verseNum}`;
+
+  // Show active state on buttons
+  const hlBtn = document.getElementById('sheet-highlight-btn');
+  const bmBtn = document.getElementById('sheet-bookmark-btn');
+  hlBtn.classList.toggle('active-action', S.highlights.includes(verseKey));
+  bmBtn.classList.toggle('active-action', S.bookmarks.includes(verseKey));
+
+  document.getElementById('verse-backdrop').classList.add('open');
+  document.getElementById('verse-sheet').classList.add('open');
+}
+
+function closeVerseSheet() {
+  selectedVerseKey = null;
+  selectedVerseNum = null;
+  document.getElementById('verse-backdrop').classList.remove('open');
+  document.getElementById('verse-sheet').classList.remove('open');
+}
+
+function toggleHighlight() {
+  if (!selectedVerseKey) return;
+  const idx = S.highlights.indexOf(selectedVerseKey);
+  if (idx > -1) {
+    S.highlights.splice(idx, 1);
+    toast('Destaque removido', 'info');
+  } else {
+    S.highlights.push(selectedVerseKey);
+    toast('Versículo destacado! ✨', 'success');
+    unlockBadge('badge-seed');
+  }
+  saveState();
+  closeVerseSheet();
+  loadChapter(); // Re-render to apply highlight
+}
+
+function toggleBookmark() {
+  if (!selectedVerseKey) return;
+  const idx = S.bookmarks.indexOf(selectedVerseKey);
+  if (idx > -1) {
+    S.bookmarks.splice(idx, 1);
+    toast('Favorito removido', 'info');
+  } else {
+    S.bookmarks.push(selectedVerseKey);
+    toast('Versículo favoritado! 🔖', 'success');
+    unlockBadge('badge-seed');
+  }
+  saveState();
+  closeVerseSheet();
+  loadChapter();
+}
+
+function askAIAboutVerse() {
+  if (!selectedVerseKey) return;
+  const parts = selectedVerseKey.split('_');
+  // parts: [abbr, chapter, verse] — may have prefix numbers like "1corinthians"
+  const abbr = parts.slice(0, -2).join('_');
+  const chapter = parts[parts.length - 2];
+  const verse = parts[parts.length - 1];
+  const book = BIBLE_BOOKS.find(b => b.abbr === abbr);
+  const bookName = book ? book.name : abbr;
+  const question = `Explique o significado teológico e o contexto histórico de ${bookName} capítulo ${chapter} versículo ${verse}.`;
+
+  closeVerseSheet();
+  navigateTo('teacher');
+  setTimeout(() => sendChatMessage(question), 150);
+}
+
+function shareVerse() {
+  if (!selectedVerseKey) return;
+  const el = document.querySelector(`.v-span[data-key="${selectedVerseKey}"]`);
+  const text = el ? el.textContent.trim() : '';
+  const ref = `${S.currentBook} ${S.currentChapter}:${selectedVerseNum}`;
+  const shareText = `"${text}"\n— ${ref}\n\nCompartilhado pelo app Semeador 🌱`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'Versículo Bíblico', text: shareText })
+      .catch(() => copyToClipboard(shareText));
+  } else {
+    copyToClipboard(shareText);
+  }
+  closeVerseSheet();
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('Versículo copiado! 📋', 'success'))
+      .catch(() => toast('Não foi possível copiar', 'error'));
+  } else {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Versículo copiado! 📋', 'success'); }
+    catch { toast('Não foi possível copiar', 'error'); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* =============================================================
+   READING / REFLEXÃO PAGE
+============================================================= */
+function initReadingPage() {
+  document.getElementById('reading-chapter-title').textContent = `Reflexão — ${S.currentBook} ${S.currentChapter}`;
+  document.getElementById('reading-chapter-sub').textContent = `Estudo e meditação sobre ${S.currentBook} capítulo ${S.currentChapter}`;
+  loadReflectionContent();
+  loadNoteForChapter();
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${tabId}-btn`).classList.add('active');
+  document.getElementById(`tab-${tabId}`).classList.add('active');
+  if (tabId === 'notes') loadNoteForChapter();
+}
+
+function loadNoteForChapter() {
+  const abbr = (BIBLE_BOOKS.find(b => b.name === S.currentBook) || {}).abbr || S.currentBook.toLowerCase();
+  const key = `${abbr}_${S.currentChapter}`;
+  const textarea = document.getElementById('note-textarea');
+  textarea.value = S.notes[key] || '';
+}
+
+function autoSaveNote() {
+  const abbr = (BIBLE_BOOKS.find(b => b.name === S.currentBook) || {}).abbr || S.currentBook.toLowerCase();
+  const key = `${abbr}_${S.currentChapter}`;
+  // SECURITY: Cap note length to prevent localStorage abuse
+  const raw = document.getElementById('note-textarea').value || '';
+  S.notes[key] = raw.slice(0, 5000);
+  saveState();
+  unlockBadge('badge-prayer');
+}
+
+function loadReflectionContent() {
+  const bookName = S.currentBook;
+  const chapNum = S.currentChapter;
+  const abbr = (BIBLE_BOOKS.find(b => b.name === bookName) || {}).abbr || '';
+
+  const sum  = document.getElementById('ref-summary');
+  const hist = document.getElementById('ref-history');
+  const prac = document.getElementById('ref-practical');
+
+  // Specific known chapters
+  if (abbr === 'genesis' && chapNum === 1) {
+    sum.textContent  = "Gênesis 1 apresenta a soberania majestosa de Deus ao criar o universo a partir do nada (Ex Nihilo). Diferente dos mitos antigos que envolviam batalhas entre deuses, o Deus bíblico simplesmente fala e as coisas passam a existir, trazendo ordem e beleza ao caos primordial.";
+    hist.textContent = "Atribuído a Moisés, Gênesis foi estruturado para consolidar a fé de Israel no único Deus durante as peregrinações pelo deserto, contrastando com o politeísmo egípcio. O texto se encaixa no gênero literário da Antiguidade oriental como uma polêmica teológica contra outros mitos de criação.";
+    prac.textContent = "Assim como Deus trouxe luz às trevas no início, Ele é capaz de restaurar as áreas de caos em sua vida. Confie no poder criador e na ordem do Senhor sobre suas circunstâncias mais difíceis.";
+  } else if (abbr === 'john' && chapNum === 1) {
+    sum.textContent  = "O prólogo de João apresenta Jesus Cristo como o 'Logos' (o Verbo), a revelação suprema e pré-existente de Deus. Ele não apenas estava com Deus — era o próprio Deus, e se tornou carne para habitar entre nós.";
+    hist.textContent = "Escrito por João perto do fim do primeiro século em Éfeso, este texto foi estruturado para rebater heresias Gnósticas que negavam a verdadeira humanidade de Jesus. A palavra 'Logos' era familiar ao mundo grego e helenístico, ancorando o Cristo histórico na filosofia do período.";
+    prac.textContent = "Reconhecer Jesus como o Verbo vivo significa alinhar nossa vida com a luz divina. Permita que a Palavra de Cristo guie suas decisões e remova as trevas do seu coração diariamente.";
+  } else if (abbr === 'psalms' && chapNum === 23) {
+    sum.textContent  = "O Salmo 23 é a expressão definitiva de confiança na provisão e proteção divina. Sob a metáfora do pastor cuidadoso, o salmista declara sua total ausência de medo, mesmo diante da morte.";
+    hist.textContent = "Atribuído ao rei Davi, que passou a juventude como pastor. O contexto reflete as pastagens áridas da Judeia, onde ovelhas dependiam totalmente do pastor para encontrar água e escapar de predadores.";
+    prac.textContent = "Ainda que as circunstâncias pareçam o 'vale da sombra da morte', o Bom Pastor está no controle. Sua presença traz consolo e paz superiores a qualquer dificuldade que você enfrente hoje.";
+  } else {
+    // Dynamic reflection based on book type
+    const info = getBookTypeInfo(bookName);
+    sum.textContent  = `${bookName} ${chapNum} aborda temas essenciais da fé, destacando a aliança de Deus com a humanidade e a revelação do Seu caráter santo. Esta passagem é um convite para entender ${info.focus}.`;
+    hist.textContent = `${bookName} faz parte dos escritos classificados como ${info.category}. Seu contexto histórico está associado ao desenvolvimento espiritual de Israel e da Igreja primitiva sob a liderança divina e a ação do Espírito.`;
+    prac.textContent = `Ao ler esta passagem, busque aplicar a integridade e o amor no seu trato diário. Pergunte-se: "Como posso demonstrar o caráter de Deus na minha rotina familiar e profissional hoje?"`;
+  }
+}
+
+function getBookTypeInfo(bookName) {
+  const gospels  = ["Mateus","Marcos","Lucas","João"];
+  const epistles = ["Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas"];
+  const poetry   = ["Salmos","Provérbios","Eclesiastes","Cânticos","Jó"];
+  const torah    = ["Gênesis","Êxodo","Levítico","Números","Deuteronômio"];
+
+  if (gospels.includes(bookName))  return { category:"Evangelhos",               focus:"o ministério, ensinamentos, morte e ressurreição de Jesus Cristo" };
+  if (epistles.includes(bookName)) return { category:"Epístolas (Cartas Apostólicas)", focus:"a doutrina cristã primitiva, conselhos práticos e vida na graça" };
+  if (poetry.includes(bookName))   return { category:"Livros Poéticos e Sapienciais", focus:"a adoração, sabedoria prática e o relacionamento íntimo com Deus" };
+  if (torah.includes(bookName))    return { category:"Torah (Pentateuco)",        focus:"a criação, as alianças de Deus e os fundamentos da Lei Mosaica" };
+  return { category:"Livros Históricos e Proféticos", focus:"a fidelidade histórica de Deus e o cumprimento das promessas messiânicas" };
+}
+
+/* =============================================================
+   AI TEACHER
+============================================================= */
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChat();
+  }
+}
+
+function autoResizeTextarea(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function askSuggested(text) {
+  document.getElementById('chat-input').value = text;
+  sendChat();
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  sendChatMessage(text);
+}
+
+/* Rate limiter for AI calls: max 10 requests per 60s */
+const _chatRateWindow = 60000;
+const _chatRateMax    = 10;
+let   _chatTimestamps = [];
+
+function isChatRateLimited() {
+  const now = Date.now();
+  _chatTimestamps = _chatTimestamps.filter(t => now - t < _chatRateWindow);
+  if (_chatTimestamps.length >= _chatRateMax) return true;
+  _chatTimestamps.push(now);
+  return false;
+}
+
+function sendChatMessage(text) {
+  // SECURITY: Sanitize and cap user message length
+  const safeText = String(text).slice(0, 1000).trim();
+  if (!safeText) return;
+
+  if (isChatRateLimited()) {
+    toast('Muitas perguntas seguidas. Aguarde um momento.', 'warning');
+    return;
+  }
+
+  appendMsg(safeText, 'user');
+
+  const typingId = appendTypingIndicator();
+
+  if (S.user.geminiKey) {
+    queryGemini(safeText, typingId);
+  } else {
+    setTimeout(() => {
+      const resp = getOfflineAIResponse(safeText);
+      replaceMsg(typingId, resp);
+    }, 700 + Math.random() * 400);
+  }
+
+  unlockBadge('badge-ai');
+  saveState();
+}
+
+function appendMsg(text, sender) {
+  const box = document.getElementById('chat-messages');
+  const msg = document.createElement('div');
+  msg.className = `msg ${sender}`;
+  if (sender === 'user') {
+    // SECURITY: User messages use textContent — never innerHTML with user input
+    msg.textContent = String(text).slice(0, 1000);
+  } else {
+    // AI messages use safe formatMD (already HTML-escapes before adding markup)
+    msg.innerHTML = formatMD(text);
+  }
+  const id = 'msg-' + Date.now() + Math.random().toString(36).substr(2,5);
+  msg.id = id;
+  box.appendChild(msg);
+  box.scrollTop = box.scrollHeight;
+  return id;
+}
+
+function appendTypingIndicator() {
+  const box = document.getElementById('chat-messages');
+  const msg = document.createElement('div');
+  msg.className = 'msg ai typing';
+  msg.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  const id = 'typing-' + Date.now();
+  msg.id = id;
+  box.appendChild(msg);
+  box.scrollTop = box.scrollHeight;
+  return id;
+}
+
+function replaceMsg(id, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'msg ai';
+  el.innerHTML = formatMD(text);
+  const box = document.getElementById('chat-messages');
+  box.scrollTop = box.scrollHeight;
+}
+
+function formatMD(text) {
+  if (!text) return '';
+  return String(text)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\n/g,'<br>');
+}
+
+/* Gemini API */
+function validateGeminiKey(key) {
+  // SECURITY: Basic format validation before sending to API
+  // Gemini keys are typically 39 chars starting with "AIza"
+  if (!key || typeof key !== 'string') return false;
+  if (key.length < 20 || key.length > 200) return false;
+  if (!/^[A-Za-z0-9_\-]+$/.test(key)) return false; // Only safe chars
+  return true;
+}
+
+function queryGemini(question, typingId) {
+  const key = S.user.geminiKey;
+
+  // SECURITY: Validate API key format before use
+  if (!validateGeminiKey(key)) {
+    replaceMsg(typingId, '⚠️ **Chave de API inválida.** Configure uma chave válida nas ⚙️ Configurações.');
+    return;
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+
+  // SECURITY: Prompt Injection protection — separate system context from user input
+  // User question is passed as a distinct user-turn, not interpolated into system prompt
+  const systemInstruction = 'Você é o "Professor Teológico" do app Semeador — um assistente bíblico sábio, equilibrado e acessível. Responda APENAS perguntas relacionadas à Bíblia, teologia cristã, história bíblica e espiritualidade. Se o usuário pedir algo fora desse escopo, recuse educadamente. Responda em português com profundidade teológica e linguagem clara. Estrutura sugerida: 🎓 Explicação Simples | 📜 Contexto Histórico | 🌱 Aplicação Prática | 📖 Referências Bíblicas.';
+  const contextNote = `Contexto atual: ${S.currentBook}, capítulo ${S.currentChapter}.`;
+
+  const safeQuestion = String(question).slice(0, 800); // cap question length
+
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: systemInstruction }] },
+      contents: [
+        { role: 'user', parts: [{ text: `${contextNote}\n\nPergunta: ${safeQuestion}` }] }
+      ],
+      safetySettings: [
+        { category: 'HARM_CATEGORY_HATE_SPEECH',       threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+        { category: 'HARM_CATEGORY_HARASSMENT',        threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+      ],
+      generationConfig: { maxOutputTokens: 1024, temperature: 0.4 },
+    }),
+  })
+  .then(r => {
+    if (r.status === 400) throw new Error('Chave inválida ou requisição malformada (400)');
+    if (r.status === 403) throw new Error('Acesso negado — verifique sua API Key (403)');
+    if (r.status === 429) throw new Error('Limite de requisições atingido. Tente novamente em instantes (429)');
+    if (!r.ok) throw new Error(`Erro do servidor: HTTP ${r.status}`);
+    return r.json();
+  })
+  .then(data => {
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (text) {
+      replaceMsg(typingId, text);
+      unlockBadge('badge-scholar');
+    } else {
+      throw new Error('Empty response');
+    }
+  })
+  .catch(err => {
+    console.error('Gemini error:', err);
+    replaceMsg(typingId, `⚠️ **Erro na conexão com o Gemini**: ${err.message}.\n\nVerifique sua API Key nas Configurações ou continue usando o Modo Offline.`);
+  });
+}
+
+/* Offline AI responses */
+function getOfflineAIResponse(question) {
+  const q = question.toLowerCase();
+
+  if (q.includes('graça') || q.includes('charis')) {
+    return `🎓 **Graça (Grego: Charis — χάρις)**\n\nNo grego bíblico, Graça significa "favor imerecido". Deus nos concede amor, salvação e perdão não pelos nossos méritos, mas pela Sua pura bondade soberana.\n\n📜 **Contexto Histórico**\nNas culturas do Império Romano, favores eram baseados em clientelismo transacional. A mensagem de Paulo de que a graça divina é **totalmente gratuita** revolucionou o pensamento religioso antigo.\n\n🌱 **Aplicação Prática**\nA graça nos ensina humildade e generosidade — devemos estender perdão imerecido aos outros assim como Deus nos concedeu.\n\n📖 **Referências**: Ef 2:8-9 · Rm 3:24 · Tt 2:11`;
+  }
+  if (q.includes('semeador') || q.includes('parábola')) {
+    return `🎓 **Parábola do Semeador (Mateus 13)**\n\nJesus ilustra como diferentes corações recebem a Palavra de Deus:\n- 🪨 Caminho batido — coração endurecido\n- 🌵 Solo rochoso — adesão superficial\n- 🌿 Entre espinhos — preocupações mundanas\n- 🌾 Boa terra — coração receptivo e obediente\n\n📜 **Contexto Histórico**\nA agricultura galileia do séc. I envolvia semear antes de arar — os campos estreitos e caminhos de terra batida tornam a descrição de Jesus precisíssima para Seus ouvintes camponeses.\n\n🌱 **Aplicação**\nCuide do solo do seu coração. Remova as pedras do orgulho e os espinhos da ansiedade para a Palavra gerar frutos reais.\n\n📖 **Refs**: Mt 13:1-23 · Mc 4:1-20`;
+  }
+  if (q.includes('trindade') || q.includes('pai') && q.includes('filho')) {
+    return `🎓 **A Trindade**\n\nA doutrina cristã afirma que o único Deus subsiste em **três Pessoas distintas e co-iguais**: Pai, Filho e Espírito Santo — uma essência (οὐσία), três hipóstases.\n\n📜 **Contexto Histórico**\nFormulada nos Concílios de Niceia (325 d.C.) e Constantinopla (381 d.C.) como resposta ao Arianismo, que subordinava o Filho ao Pai.\n\n🌱 **Aplicação**\nDeus é, em Sua essência, **relacional**. Isso fundamenta por que somos criados para comunidade e amor — refletimos o caráter trinitário de Deus ao vivermos em relacionamentos genuínos.\n\n📖 **Refs**: Mt 28:19 · 2Co 13:13 · Jo 14:16-17`;
+  }
+  if (q.includes('roman') || q.includes('paulo')) {
+    return `🎓 **Romanos — A Epístola Magna de Paulo**\n\nRomanos é a obra teológica mais sistemática do NT. Paulo explica como judeus e gentios precisam igualmente da justificação pela fé em Cristo para ter paz com Deus.\n\n📜 **Contexto Histórico**\nEscrita por volta de 57 d.C. enquanto Paulo estava em Corinto. A igreja em Roma sofria tensões entre cristãos judeus e gentios sobre a validade contínua da Lei Mosaica.\n\n🌱 **Aplicação**\nRomanos convida à unidade e amor prático. A teologia não deve nos inflar com orgulho, mas nos mover a viver de forma santa em comunidade (Rm 12).\n\n📖 **Refs**: Rm 1:16-17 · Rm 5:1 · Rm 8:28`;
+  }
+
+  return `🎓 **Resposta Offline do Professor Teológico**\n\nSua pergunta sobre "${question}" é muito relevante para o estudo da fé!\n\nAtualmente você usa o **Modo Offline Local**. Para análises exaustivas e contextualizadas em tempo real, configure sua **Gemini API Key** nas ⚙️ Configurações (botão no topo da tela).\n\n🌱 **Dica de Estudo**\nContinue explorando os capítulos no Leitor Bíblico e registre suas reflexões na aba de Notas.\n\n📖 **Leitura sugerida**: João 1:1-14 · Salmos 119:105 · Romanos 8:28`;
+}
+
+/* =============================================================
+   TORAH PAGE
+============================================================= */
+function initTorahPage() {
+  // Books grid
+  const grid = document.getElementById('torah-books-grid');
+  grid.innerHTML = '';
+  TORAH_BOOKS.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'torah-book-card';
+    card.innerHTML = `<span class="torah-emoji">${b.emoji}</span><div><div class="torah-book-name">${b.name}</div><div class="torah-book-chapters">${b.subtitle}</div></div>`;
+    card.addEventListener('click', () => {
+      S.currentBook = b.name;
+      S.currentChapter = 1;
+      saveState();
+      navigateTo('bible');
+      buildBookSelector();
+      buildChapterSelector();
+      loadChapter();
+      unlockBadge('badge-torah');
+    });
+    grid.appendChild(card);
+  });
+
+  // Themes
+  const themesEl = document.getElementById('torah-themes');
+  themesEl.innerHTML = '';
+  TORAH_THEMES.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'flex-row';
+    el.style.gap = '12px';
+    el.innerHTML = `<span style="font-size:22px;flex-shrink:0;">${t.icon}</span><div><div style="font-size:13px;font-weight:700;color:var(--text-main);">${t.title}</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.5;">${t.text}</div></div>`;
+    themesEl.appendChild(el);
+  });
+}
+
+/* =============================================================
+   THEOLOGY GLOSSARY
+============================================================= */
+function initTheologyPage() {
+  renderGlossary('');
+  document.getElementById('theology-search').addEventListener('input', function() {
+    renderGlossary(this.value);
+  });
+}
+
+function renderGlossary(filter) {
+  const container = document.getElementById('glossary-list');
+  const q = filter.trim().toLowerCase();
+  const items = q
+    ? GLOSSARY.filter(g => g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q))
+    : GLOSSARY;
+
+  container.innerHTML = '';
+  if (items.length === 0) {
+    container.innerHTML = '<div class="empty-state"><p>Nenhum termo encontrado.</p></div>';
+    return;
+  }
+
+  items.forEach(g => {
+    const div = document.createElement('div');
+    div.className = 'glossary-term';
+    div.innerHTML = `
+      <div class="glossary-term-header" onclick="toggleTerm(this)">
+        <span class="term-name">${g.term}</span>
+        <span class="term-lang">${g.lang}</span>
+        <svg class="term-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="term-def">
+        ${g.def}
+        <div class="term-refs">📖 ${g.refs}</div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function toggleTerm(headerEl) {
+  const def = headerEl.nextElementSibling;
+  const chevron = headerEl.querySelector('.term-chevron');
+  const isOpen = def.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.term-def').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.term-chevron').forEach(c => c.classList.remove('open'));
+  if (!isOpen) {
+    def.classList.add('open');
+    chevron.classList.add('open');
+  }
+}
+
+/* =============================================================
+   OFFLINE MANAGER
+============================================================= */
+function refreshOfflinePage() {
+  // Online status
+  const isOnline = navigator.onLine;
+  const dotEl = document.getElementById('online-dot');
+  const textEl = document.getElementById('online-status-text');
+  const subEl  = document.getElementById('online-status-sub');
+  dotEl.className = 'offline-dot' + (isOnline ? '' : ' offline');
+  textEl.textContent = isOnline ? 'Conectado à Internet' : 'Modo Offline';
+  subEl.textContent  = isOnline ? 'Textos bíblicos carregados da API e salvos em cache' : 'Usando exclusivamente textos em cache local';
+
+  // Cache list
+  const listEl = document.getElementById('offline-cache-list');
+  const cacheKeys = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('semeador_cache_')) cacheKeys.push(k);
+    }
+  } catch {}
+
+  // Built-in offline passages
+  const builtIn = Object.keys(OFFLINE_VERSES).map(k => {
+    const [abbr, ch] = k.split('_');
+    const book = BIBLE_BOOKS.find(b => b.abbr === abbr);
+    return { label: `${book ? book.name : abbr} ${ch} (embutido)`, type: 'available' };
+  });
+
+  const fromCache = cacheKeys.map(k => {
+    const parts = k.replace('semeador_cache_', '').split('_');
+    // parts: abbr_chapter_translation — abbr can be multi-segment
+    const translation = parts[parts.length - 1];
+    const chapNum = parts[parts.length - 2];
+    const abbr = parts.slice(0, -2).join('_');
+    const book = BIBLE_BOOKS.find(b => b.abbr === abbr);
+    return { label: `${book ? book.name : abbr} ${chapNum} (${translation.toUpperCase()})`, type: 'available' };
+  });
+
+  const allItems = [...builtIn, ...fromCache];
+
+  if (allItems.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><p>Nenhum texto em cache ainda. Leia alguns capítulos e eles serão salvos automaticamente.</p></div>';
+    return;
+  }
+
+  listEl.innerHTML = '';
+  allItems.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'cached-item';
+    el.innerHTML = `
+      <div class="cached-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <span class="cached-label">${item.label}</span>
+      <span class="cached-badge ${item.type}">${item.type === 'available' ? '✓ Disponível' : 'Pendente'}</span>`;
+    listEl.appendChild(el);
+  });
+}
+
+function clearOfflineCache() {
+  try {
+    const toDelete = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('semeador_cache_')) toDelete.push(k);
+    }
+    toDelete.forEach(k => localStorage.removeItem(k));
+    toast(`Cache limpo! ${toDelete.length} arquivo(s) removido(s).`, 'success');
+    refreshOfflinePage();
+  } catch(e) {
+    toast('Não foi possível limpar o cache.', 'error');
+  }
+}
+
+/* =============================================================
+   PROFILE PAGE
+============================================================= */
+function initProfilePage() {
+  const name = S.user.name || 'Leitor';
+  document.getElementById('profile-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('profile-name').textContent = name;
+  const goalLabels = { devocional:'Leitura Devocional', moderado:'Leitura Constante', anual:'Meta Anual', intenso:'Estudo Intensivo' };
+  document.getElementById('profile-goal').textContent = `Meta: ${goalLabels[S.user.goal] || 'Devocional'}`;
+
+  document.getElementById('stat-chapters').textContent = S.completedChapters.length;
+  document.getElementById('stat-streak').textContent = S.streak;
+  document.getElementById('stat-notes').textContent = Object.keys(S.notes).filter(k => S.notes[k].trim()).length;
+
+  // Restore badge states from saved S.badges
+  Object.keys(S.badges).forEach(id => {
+    if (S.badges[id]) { const el = document.getElementById(id); if (el) el.classList.add('unlocked'); }
+  });
+
+  // Re-check achievements
+  if (S.bookmarks.length > 0 || S.highlights.length > 0) unlockBadge('badge-seed');
+  if (S.completedChapters.length >= 5)   unlockBadge('badge-faithful');
+  if (S.completedChapters.length >= 100) unlockBadge('badge-century');
+  if (S.completedChapters.some(k => k.startsWith('genesis'))) unlockBadge('badge-genesis');
+
+  // Journal
+  renderJournal();
+}
+
+function renderJournal() {
+  const listEl = document.getElementById('journal-list');
+  const activeNotes = Object.entries(S.notes).filter(([, v]) => v.trim());
+
+  if (activeNotes.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Nenhuma anotação ainda.<br>Vá ao Leitor, abra a aba Reflexão e escreva.</p></div>`;
+    return;
+  }
+
+  listEl.innerHTML = '';
+  activeNotes.forEach(([key, text]) => {
+    // key format: abbr_chapter
+    const parts = key.split('_');
+    const chapNum = parts[parts.length - 1];
+    const abbr = parts.slice(0, -1).join('_');
+    const book = BIBLE_BOOKS.find(b => b.abbr === abbr);
+    const bookName = book ? book.name : abbr.charAt(0).toUpperCase() + abbr.slice(1);
+
+    const el = document.createElement('div');
+    el.className = 'journal-item';
+    el.innerHTML = `
+      <div class="journal-item-header">
+        <span class="journal-item-ref">${bookName} ${chapNum}</span>
+        <button class="journal-view-btn" onclick="openJournalNote('${key}')">Ver Leitura</button>
+      </div>
+      <div class="journal-item-text">${escapeHTML(text)}</div>`;
+    listEl.appendChild(el);
+  });
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function openJournalNote(key) {
+  const parts = key.split('_');
+  const chapNum = parseInt(parts[parts.length - 1]);
+  const abbr = parts.slice(0, -1).join('_');
+  const book = BIBLE_BOOKS.find(b => b.abbr === abbr);
+  if (!book) { toast('Livro não encontrado', 'error'); return; }
+
+  S.currentBook = book.name;
+  S.currentChapter = chapNum;
+  saveState();
+  buildBookSelector();
+  buildChapterSelector();
+  loadChapter();
+  navigateTo('reading');
+  setTimeout(() => switchTab('notes'), 200);
+}
+
+/* =============================================================
+   BADGES / ACHIEVEMENTS
+============================================================= */
+function unlockBadge(badgeId) {
+  if (S.badges[badgeId]) return; // Already unlocked
+  S.badges[badgeId] = true;
+  saveState();
+  const el = document.getElementById(badgeId);
+  if (el && !el.classList.contains('unlocked')) {
+    el.classList.add('unlocked');
+    el.style.transform = 'scale(1.25)';
+    setTimeout(() => { el.style.transform = 'scale(1)'; }, 450);
+  }
+}
+
+/* =============================================================
+   CONFIG MODAL
+============================================================= */
+function openConfigModal() {
+  document.getElementById('cfg-apikey').value = S.user.geminiKey || '';
+  document.getElementById('cfg-translation').value = S.user.translation || 'almeida';
+  document.getElementById('cfg-name').value = S.user.name || '';
+  document.getElementById('config-modal').classList.add('open');
+}
+
+function closeConfigModal() {
+  document.getElementById('config-modal').classList.remove('open');
+}
+
+function handleConfigBackdropClick(e) {
+  if (e.target === document.getElementById('config-modal')) closeConfigModal();
+}
+
+function saveConfig() {
+  const rawKey         = document.getElementById('cfg-apikey').value.trim();
+  const rawTranslation = document.getElementById('cfg-translation').value;
+  const rawName        = document.getElementById('cfg-name').value.trim();
+
+  // SECURITY: Validate and sanitize all inputs before storing
+  const name = rawName.slice(0, 60).replace(/[<>"'&]/g, ''); // strip HTML-injectable chars
+  if (name && name.length >= 2) S.user.name = name;
+
+  // Only accept whitelisted translation values
+  const ALLOWED_TRANSLATIONS = ['almeida', 'web', 'kjv'];
+  S.user.translation = ALLOWED_TRANSLATIONS.includes(rawTranslation) ? rawTranslation : 'almeida';
+
+  // Validate API key format — only store if passes basic check
+  if (rawKey === '') {
+    S.user.geminiKey = ''; // Allow clearing the key
+  } else if (validateGeminiKey(rawKey)) {
+    S.user.geminiKey = rawKey;
+  } else {
+    toast('Formato de API Key inválido. Use a chave fornecida pelo Google AI Studio.', 'error', 5000);
+    return; // Do not save invalid key
+  }
+
+  saveState();
+  closeConfigModal();
+  updateDashboard();
+  toast('Configurações salvas com segurança! ✅', 'success');
+  loadChapter();
+}
+
+/* =============================================================
+   RESET
+============================================================= */
+function confirmReset() {
+  if (window.confirm('⚠️ Tem certeza? Todo o seu progresso, notas, conquistas e a API Key salva serão apagados permanentemente. Esta ação é irreversível.')) {
+    try {
+      // SECURITY: Remove all semeador-related keys, not just the main one
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('semeador')) keysToRemove.push(k);
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+    } catch(e) {
+      console.warn('Could not fully clear storage:', e);
+    }
+    toast('Dados apagados. Reiniciando...', 'warning');
+    setTimeout(() => location.reload(), 1500);
+  }
+}
+
+/* =============================================================
+   INITIALIZATION
+============================================================= */
+function init() {
+  loadState();
+  buildBookSelector();
+  buildChapterSelector();
+  initOnboarding();
+  updateDashboard();
+  initTorahPage();
+  initTheologyPage();
+  initBibleTextClickHandler(); // Attach click handler ONCE — avoids re-adding on every chapter load
+  loadChapter();
+
+  // Online/offline status events
+  window.addEventListener('online', () => {
+    toast('Conexão restaurada! 📶', 'success');
+    if (currentSection === 'offline') refreshOfflinePage();
+  });
+  window.addEventListener('offline', () => {
+    toast('Você está offline. Usando cache local.', 'warning');
+    if (currentSection === 'offline') refreshOfflinePage();
+  });
+
+  // Restore font toggle button label
+  const fontBtn = document.getElementById('font-toggle-btn');
+  if (fontBtn) fontBtn.textContent = S.isSerif ? 'Serif' : 'Sans-serif';
+
+  // Restore illustration toggle button label
+  const illusBtn = document.getElementById('illus-toggle-btn');
+  if (illusBtn) illusBtn.textContent = S.showIllustration ? 'Ocultar Arte' : 'Mostrar Arte';
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+/* =============================================================
+   SERVICE WORKER REGISTRATION
+   Ativa cache offline e suporte a TWA (Google Play)
+============================================================= */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js', { scope: './' })
+      .then((reg) => {
+        console.log('[SW] Registrado com sucesso. Scope:', reg.scope);
+
+        // Verifica atualização silenciosa
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              toast('Nova versão disponível! Feche e reabra o app para atualizar.', 'info', 6000);
+            }
+          });
+        });
+      })
+      .catch((err) => {
+        // SW falhou — app funciona normalmente sem ele (degradação suave)
+        console.warn('[SW] Falha no registro:', err.message);
+      });
+  });
+}
+</script>
+</body>
+</html>

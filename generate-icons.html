@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Ícones — Semeador PWA</title>
+  <style>
+    body { font-family: sans-serif; background: #070c19; color: #f1f5f9; padding: 24px; }
+    h1 { color: #d4af37; }
+    .btn { background: #d4af37; color: #07080f; border: none; padding: 14px 28px; font-size: 15px; font-weight: 700; border-radius: 10px; cursor: pointer; margin: 8px 4px; }
+    .btn:hover { background: #b8962e; }
+    .status { margin-top: 16px; padding: 12px; background: #0f172a; border-radius: 8px; font-size: 13px; color: #94a3b8; min-height: 40px; }
+    .preview-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
+    .preview-item { text-align: center; }
+    .preview-item canvas { display: block; border-radius: 20%; box-shadow: 0 4px 20px rgba(212,175,55,.3); }
+    .preview-label { font-size: 11px; color: #64748b; margin-top: 6px; }
+    .file-input-label { display: inline-block; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-size: 13px; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>⚙️ Gerador de Ícones — Semeador PWA</h1>
+  <p style="color:#94a3b8;margin-bottom:20px;">Selecione a imagem fonte (512×512px) e gere todos os tamanhos necessários para a Google Play e App Store.</p>
+
+  <div style="margin-bottom:16px;">
+    <label class="file-input-label" for="icon-source">
+      📂 Selecionar Ícone Fonte (PNG 512×512)
+    </label>
+    <input type="file" id="icon-source" accept="image/png,image/jpeg,image/webp">
+    <span id="file-name" style="margin-left:12px;font-size:12px;color:#64748b;">Nenhum arquivo selecionado</span>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="file-input-label" for="maskable-source">
+      📂 Selecionar Ícone Maskable (PNG 512×512)
+    </label>
+    <input type="file" id="maskable-source" accept="image/png,image/jpeg,image/webp">
+    <span id="maskable-name" style="margin-left:12px;font-size:12px;color:#64748b;">Nenhum arquivo selecionado</span>
+  </div>
+
+  <button class="btn" onclick="generateAll()">⬇️ Gerar e Baixar Todos os Ícones</button>
+  <button class="btn" onclick="previewAll()" style="background:#1e293b;color:#d4af37;border:1px solid #d4af37;">👁️ Pré-visualizar</button>
+
+  <div class="status" id="status">Aguardando seleção de imagem...</div>
+  <div class="preview-grid" id="preview-grid"></div>
+
+  <script>
+    const SIZES = [48, 72, 96, 128, 144, 152, 180, 192, 256, 384, 512];
+    const MASKABLE_SIZES = [192, 512];
+
+    let sourceImg = null;
+    let maskableImg = null;
+
+    document.getElementById('icon-source').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('file-name').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { sourceImg = img; setStatus(`✅ Ícone fonte carregado: ${img.width}×${img.height}px`); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('maskable-source').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('maskable-name').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { maskableImg = img; setStatus(`✅ Ícone maskable carregado: ${img.width}×${img.height}px`); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function setStatus(msg) {
+      document.getElementById('status').textContent = msg;
+    }
+
+    function resizeImage(img, size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, size, size);
+      return canvas;
+    }
+
+    function downloadCanvas(canvas, filename) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          setTimeout(resolve, 200);
+        }, 'image/png');
+      });
+    }
+
+    async function generateAll() {
+      if (!sourceImg) { setStatus('⚠️ Selecione primeiro a imagem fonte (ícone normal).'); return; }
+
+      setStatus('⏳ Gerando ícones... aguarde.');
+      let count = 0;
+
+      for (const size of SIZES) {
+        const canvas = resizeImage(sourceImg, size);
+        await downloadCanvas(canvas, `icon-${size}.png`);
+        count++;
+        setStatus(`⏳ Gerando... ${count}/${SIZES.length + (maskableImg ? MASKABLE_SIZES.length : 0)} — icon-${size}.png`);
+      }
+
+      if (maskableImg) {
+        for (const size of MASKABLE_SIZES) {
+          const canvas = resizeImage(maskableImg, size);
+          await downloadCanvas(canvas, `icon-maskable-${size}.png`);
+          count++;
+          setStatus(`⏳ Gerando maskable... icon-maskable-${size}.png`);
+        }
+      }
+
+      setStatus(`✅ Concluído! ${count} ícones gerados. Mova todos para a pasta /icons/ do projeto.`);
+    }
+
+    function previewAll() {
+      if (!sourceImg) { setStatus('⚠️ Selecione primeiro a imagem fonte.'); return; }
+
+      const grid = document.getElementById('preview-grid');
+      grid.innerHTML = '';
+
+      const previewSizes = [48, 96, 192, 256, 512];
+      previewSizes.forEach(size => {
+        const canvas = resizeImage(sourceImg, Math.min(size, 128));
+        canvas.title = `${size}×${size}`;
+        const item = document.createElement('div');
+        item.className = 'preview-item';
+        const label = document.createElement('div');
+        label.className = 'preview-label';
+        label.textContent = `icon-${size}.png`;
+        item.appendChild(canvas);
+        item.appendChild(label);
+        grid.appendChild(item);
+      });
+
+      if (maskableImg) {
+        MASKABLE_SIZES.forEach(size => {
+          const canvas = resizeImage(maskableImg, Math.min(size, 128));
+          const item = document.createElement('div');
+          item.className = 'preview-item';
+          const label = document.createElement('div');
+          label.className = 'preview-label';
+          label.textContent = `icon-maskable-${size}.png`;
+          item.appendChild(canvas);
+          item.appendChild(label);
+          grid.appendChild(item);
+        });
+      }
+
+      setStatus('Pré-visualização gerada. Clique em "Gerar e Baixar" para obter todos os arquivos.');
+    }
+  </script>
+</body>
+</html>
